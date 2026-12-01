@@ -63,23 +63,111 @@
             transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
         }
 
-        html, body {
-            height: 100%;
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-        }
-
         body {
+            margin: 0;
+            min-height: 100vh;
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: var(--bg-base);
             color: var(--text-body);
-            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: clip;
+        }
+
+        .login-layout {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 390px);
+            align-items: center;
+            gap: clamp(32px, 6vw, 88px);
+            width: min(100%, 1050px);
+            margin: auto;
+            padding: 88px 28px 40px;
+        }
+
+        .login-intro-label {
+            margin: 0 0 12px;
+            color: var(--text-body);
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+        }
+
+        .login-intro-title {
+            margin: 0;
+            color: var(--text-title);
+            font-size: clamp(2rem, 4.2vw, 4rem);
+            line-height: 1.08;
+            letter-spacing: -0.05em;
+        }
+
+        .login-intro-description {
+            max-width: 42ch;
+            margin: 16px 0 24px;
+            line-height: 1.65;
+        }
+
+        .login-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .login-features li {
             display: flex;
             align-items: center;
-            justify-content: center;
-            position: relative;
-            overflow: hidden;
+            gap: 8px;
+            padding: 8px 12px;
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            background: var(--bg-card);
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .login-features i {
+            display: grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: var(--decor-bubble-1);
+            color: #1e40af;
+        }
+
+        html.dark .login-features i {
+            color: #bfdbfe;
+        }
+
+        @keyframes login-feature-lift {
+            50% { transform: translateY(-5px); }
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .login-features i {
+                animation: login-feature-lift 720ms ease-in-out;
+            }
+
+            .login-features li:nth-child(2) i { animation-delay: 180ms; }
+            .login-features li:nth-child(3) i { animation-delay: 360ms; }
+        }
+
+        @media (max-width: 760px) {
+            .login-layout {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 28px;
+                width: min(100%, 446px);
+                padding-inline: 20px;
+            }
+
+            .login-intro-description {
+                margin: 12px 0 16px;
+            }
         }
 
         /* Ambient floating neumorphic spheres & rings */
@@ -510,13 +598,6 @@
         }
 
         /* Bottom Footer */
-        .footer-tagline {
-            font-size: 9px;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-        }
 
         /* Quick Account Helper Modal / Bottom Sheet */
         .role-helper-modal {
@@ -568,16 +649,7 @@
             transform: translateY(-1px);
         }
 
-        @media (max-height: 600px) {
-            body {
-                overflow-y: auto;
-            }
-        }
-
         @media (max-width: 480px) {
-            body {
-                overflow-y: auto;
-            }
             .login-wrapper {
                 box-shadow: none;
                 border: none;
@@ -603,103 +675,113 @@
         <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
     </button>
 
-    <!-- Main Neumorphic Card -->
-    <div class="login-wrapper">
-        <!-- Center Logo Badge -->
-        <div class="logo-squircle">
-            <img src="{{ config('school.brand.logo', '/images/logo-sekolah.png') }}" alt="{{ config('school.name') }}">
-        </div>
+    <main class="login-layout">
+        <section aria-labelledby="login-intro-title">
+            <p class="login-intro-label">Platform pembelajaran sekolah (LMS)</p>
+            <h1 class="login-intro-title" id="login-intro-title">Sekolah Digital Nexus Creative</h1>
+            <p class="login-intro-description">
+                Ruang belajar untuk guru dan siswa. Akses materi pelajaran, kumpulkan tugas, dan pantau nilai dalam satu platform.
+            </p>
+            <ul class="login-features" role="list">
+                <li><i class="bi bi-book" aria-hidden="true"></i> Materi</li>
+                <li><i class="bi bi-clipboard-check" aria-hidden="true"></i> Tugas</li>
+                <li><i class="bi bi-bar-chart" aria-hidden="true"></i> Nilai</li>
+            </ul>
+        </section>
 
-        <!-- Typography -->
-        <h1 class="login-title">Sekolah Digital Nexus Creative</h1>
-        <p class="login-subtitle">Sign in to continue</p>
-
-        @if($errors->any())
-            <div class="alert-error">
-                <i class="bi bi-exclamation-circle-fill" style="font-size: 16px;"></i>
-                <span>{{ $errors->first() }}</span>
-            </div>
-        @endif
-
-        <form method="POST" action="{{ route('login.post') }}" id="loginForm">
-            @csrf
-
-            <!-- Username Input -->
-            <div class="input-pill">
-                <span class="input-icon">
-                    <i class="bi bi-person"></i>
-                </span>
-                <input type="text" id="username" name="username" placeholder="Username or Email" value="{{ old('username') }}" required autofocus autocomplete="username">
+        <!-- Main Neumorphic Card -->
+        <div class="login-wrapper">
+            <!-- Center Logo Badge -->
+            <div class="logo-squircle">
+                <img src="{{ config('school.brand.logo', '/images/logo-sekolah.png') }}" alt="{{ config('school.name') }}">
             </div>
 
-            <!-- Password Input -->
-            <div class="input-pill">
-                <span class="input-icon">
-                    <i class="bi bi-shield-lock"></i>
-                </span>
-                <input type="password" id="password" name="password" placeholder="Password" required autocomplete="current-password">
-                <button type="button" class="toggle-pwd-btn" onclick="togglePasswordVisibility('password', this)" title="Lihat password">
-                    <i class="bi bi-eye"></i>
+            <!-- Typography -->
+            <h2 class="login-title">Masuk ke LMS</h2>
+            <p class="login-subtitle">Gunakan akun sekolah atau coba akun demo.</p>
+
+            @if($errors->any())
+                <div class="alert-error">
+                    <i class="bi bi-exclamation-circle-fill" style="font-size: 16px;"></i>
+                    <span>{{ $errors->first() }}</span>
+                </div>
+            @endif
+
+            <form method="POST" action="{{ route('login.post') }}" id="loginForm">
+                @csrf
+
+                <!-- Username Input -->
+                <div class="input-pill">
+                    <span class="input-icon">
+                        <i class="bi bi-person"></i>
+                    </span>
+                    <input type="text" id="username" name="username" placeholder="Username or Email" value="{{ old('username') }}" required autocomplete="username">
+                </div>
+
+                <!-- Password Input -->
+                <div class="input-pill">
+                    <span class="input-icon">
+                        <i class="bi bi-shield-lock"></i>
+                    </span>
+                    <input type="password" id="password" name="password" placeholder="Password" required autocomplete="current-password">
+                    <button type="button" class="toggle-pwd-btn" onclick="togglePasswordVisibility('password', this)" title="Lihat password">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+
+                <!-- Options Row -->
+                <div class="options-row">
+                    <label class="checkbox-label" for="remember">
+                        <input type="checkbox" id="remember" name="remember">
+                        <span>Remember Me</span>
+                    </label>
+                    <a href="javascript:void(0)" class="forgot-link" onclick="openRoleModal()">Quick Demo?</a>
+                </div>
+
+                <!-- Main Glowing Blue Pill Button -->
+                <button type="submit" class="btn-login" id="submitBtn">
+                    <span class="btn-text">Login</span>
+                    <span class="btn-arrow-badge">
+                        <i class="bi bi-arrow-right"></i>
+                    </span>
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="divider-container">
+                <span class="divider-line"></span>
+                <span class="divider-text">OR DEMO ACCOUNT</span>
+                <span class="divider-line"></span>
+            </div>
+
+            <!-- Role Quick Fill Neumorphic Squircles -->
+            <div class="social-row">
+                <!-- Super Admin Button -->
+                <button type="button" class="social-btn" title="Login Cepat: Super Admin" onclick="quickFill('superadmin', 'superadmin123')">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+                        <circle cx="12" cy="12" r="10" fill="#3b82f6" opacity="0.15"/>
+                        <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="#2563eb"/>
+                    </svg>
+                </button>
+
+                <!-- Guru Button -->
+                <button type="button" class="social-btn" title="Login Cepat: Guru (Budi Santoso)" onclick="quickFill('198503052019031002', 'guru123')">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+                        <circle cx="12" cy="12" r="10" fill="#6366f1" opacity="0.15"/>
+                        <path d="M12 3L1 9L12 15L21 10.09V17H23V9M5 13.18V17.18L12 21L19 17.18V13.18L12 17L5 13.18Z" fill="#4f46e5"/>
+                    </svg>
+                </button>
+
+                <!-- Siswa Button -->
+                <button type="button" class="social-btn" title="Login Cepat: Siswa (Andi Kurniawan)" onclick="quickFill('2025001', '2025001')">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+                        <circle cx="12" cy="12" r="10" fill="#10b981" opacity="0.15"/>
+                        <path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z" fill="#059669"/>
+                    </svg>
                 </button>
             </div>
-
-            <!-- Options Row -->
-            <div class="options-row">
-                <label class="checkbox-label" for="remember">
-                    <input type="checkbox" id="remember" name="remember">
-                    <span>Remember Me</span>
-                </label>
-                <a href="javascript:void(0)" class="forgot-link" onclick="openRoleModal()">Quick Demo?</a>
-            </div>
-
-            <!-- Main Glowing Blue Pill Button -->
-            <button type="submit" class="btn-login" id="submitBtn">
-                <span class="btn-text">Login</span>
-                <span class="btn-arrow-badge">
-                    <i class="bi bi-arrow-right"></i>
-                </span>
-            </button>
-        </form>
-
-        <!-- Divider -->
-        <div class="divider-container">
-            <span class="divider-line"></span>
-            <span class="divider-text">OR DEMO ACCOUNT</span>
-            <span class="divider-line"></span>
         </div>
-
-        <!-- Role Quick Fill Neumorphic Squircles -->
-        <div class="social-row">
-            <!-- Super Admin Button -->
-            <button type="button" class="social-btn" title="Login Cepat: Super Admin" onclick="quickFill('superadmin', 'superadmin123')">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
-                    <circle cx="12" cy="12" r="10" fill="#3b82f6" opacity="0.15"/>
-                    <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="#2563eb"/>
-                </svg>
-            </button>
-
-            <!-- Guru Button -->
-            <button type="button" class="social-btn" title="Login Cepat: Guru (Budi Santoso)" onclick="quickFill('198503052019031002', 'guru123')">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
-                    <circle cx="12" cy="12" r="10" fill="#6366f1" opacity="0.15"/>
-                    <path d="M12 3L1 9L12 15L21 10.09V17H23V9M5 13.18V17.18L12 21L19 17.18V13.18L12 17L5 13.18Z" fill="#4f46e5"/>
-                </svg>
-            </button>
-
-            <!-- Siswa Button -->
-            <button type="button" class="social-btn" title="Login Cepat: Siswa (Andi Kurniawan)" onclick="quickFill('2025001', '2025001')">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
-                    <circle cx="12" cy="12" r="10" fill="#10b981" opacity="0.15"/>
-                    <path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z" fill="#059669"/>
-                </svg>
-            </button>
-        </div>
-
-        <!-- Footer Tagline -->
-        <div class="footer-tagline">
-            LEARN &bull; COLLABORATE &bull; GROW TOGETHER
-        </div>
-    </div>
+    </main>
 
     <!-- Quick Role Helper Modal -->
     <div class="role-helper-modal" id="roleModal" onclick="if(event.target === this) closeRoleModal()">
