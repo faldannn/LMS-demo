@@ -124,157 +124,138 @@
             aspect-ratio: 1.65;
         }
 
-        .login-laptop {
-            position: relative;
-            width: 66%;
-            perspective: 650px;
-        }
-
-        .login-laptop-screen {
-            display: grid;
-            align-content: start;
-            gap: 8%;
-            aspect-ratio: 1.65;
-            padding: 8%;
-            border: 6px solid #172540;
-            border-radius: 12px 12px 5px 5px;
-            background: linear-gradient(145deg, #20386f, #122344);
-            color: #fff;
-            box-shadow: 0 18px 35px rgba(15, 23, 42, 0.23);
-        }
-
-        .login-laptop-screen strong {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: clamp(0.65rem, 1.6vw, 1rem);
-        }
-
-        .login-laptop-preview {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 50px;
-            border: 1px solid #849fe6;
-            border-radius: 8px;
-            background: linear-gradient(135deg, #345aab, #274380);
-            font-size: clamp(1rem, 3vw, 1.8rem);
-        }
-
-        .login-laptop-base {
-            width: 114%;
-            height: 9px;
-            margin-left: -7%;
-            border-radius: 2px 2px 50% 50%;
-            background: linear-gradient(#a9b8d1, #586b89);
-        }
-
-        .login-features {
+        .login-device {
             position: absolute;
-            inset: 0;
-            margin: 0;
-            padding: 0;
-            list-style: none;
+            width: 76%;
+            color: #182a4d;
+        }
+
+        .device-screen {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 1.55;
+            padding: 6%;
+            border: 7px solid #1a2743;
+            border-radius: 12px;
+            background: #f5f8ff;
+            box-shadow: 0 16px 28px rgba(15, 23, 42, 0.22);
+        }
+
+        .device-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6%;
+            color: #1e3a8a;
+            font-size: clamp(0.65rem, 1.5vw, 0.9rem);
+            font-weight: 800;
+        }
+
+        .device-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+        }
+
+        .device-card {
+            min-height: 45px;
+            padding: 8px;
+            border: 1px solid #d9e3f5;
+            border-radius: 8px;
+            background: #fff;
+            font-size: clamp(0.5rem, 1vw, 0.7rem);
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .device-card i {
+            display: block;
+            margin-bottom: 4px;
+            color: #3566d5;
+            font-size: 1rem;
+        }
+
+        .device-laptop-base {
+            position: relative;
+            width: 115%;
+            height: 18px;
+            margin-left: -7.5%;
+            border-radius: 2px 2px 45% 45%;
+            background: linear-gradient(#d2dced 0 35%, #667a9c 40%, #a1b0c8);
+            box-shadow: 0 8px 12px rgba(15, 23, 42, 0.18);
+        }
+
+        .device-laptop-base::after {
+            content: "";
+            position: absolute;
+            width: 25%;
+            height: 4px;
+            top: 0;
+            left: 37.5%;
+            border-radius: 0 0 5px 5px;
+            background: #899bb8;
+        }
+
+        .device-monitor-stand {
+            width: 15%;
+            height: 26px;
+            margin: 0 auto;
+            background: linear-gradient(90deg, #8b9db9, #d2dced, #8b9db9);
+        }
+
+        .device-monitor-stand::after {
+            content: "";
+            display: block;
+            width: 220%;
+            height: 7px;
+            transform: translate(-27%, 24px);
+            border-radius: 50% 50% 3px 3px;
+            background: #91a2bd;
+        }
+
+        .device-monitor {
+            opacity: 0;
+            transform: translateY(15px) scale(0.85);
             pointer-events: none;
         }
 
+        .login-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
         .login-features li {
-            position: absolute;
             display: flex;
             align-items: center;
-            gap: 8px;
-            padding: 8px 12px;
+            gap: 6px;
+            padding: 8px 10px;
             border: 1px solid var(--border-glass);
             border-radius: 12px;
             background: var(--bg-card);
-            font-size: clamp(0.72rem, 1.6vw, 0.9rem);
+            font-size: 0.8rem;
             font-weight: 700;
-            box-shadow: 0 6px 16px var(--neu-shadow-dark-subtle);
         }
 
-        .login-features li:nth-child(1) { top: 7%; left: 0; }
-        .login-features li:nth-child(2) { top: 30%; right: 0; }
-        .login-features li:nth-child(3) { bottom: 4%; left: 5%; }
+        .login-features i { color: #2455b7; }
+        html.dark .login-features i { color: #bfdbfe; }
 
-        .login-features i {
-            display: grid;
-            place-items: center;
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            background: var(--decor-bubble-1);
-            color: #1e40af;
+        @keyframes show-laptop {
+            0%, 19%, 84%, 100% { opacity: 1; transform: translateY(0) scale(1); }
+            30%, 72% { opacity: 0; transform: translateY(18px) scale(0.85); }
         }
 
-        html.dark .login-features i {
-            color: #bfdbfe;
-        }
-
-        .login-monitor-stand {
-            position: absolute;
-            top: calc(100% - 14px);
-            left: 50%;
-            width: 27%;
-            height: 16px;
-            border-radius: 0 0 4px 4px;
-            background: linear-gradient(#64748b, #a9b8d1);
-            opacity: 0;
-            transform: translateX(-50%);
-        }
-
-        .login-monitor-stand::after {
-            content: "";
-            position: absolute;
-            inset: auto -28% -5px;
-            height: 6px;
-            border-radius: 6px;
-            background: #8495b1;
-        }
-
-        @keyframes login-device-sequence {
-            0%, 12%, 100% { transform: none; }
-            23% { transform: translateY(-12px) rotateX(22deg) scale(0.86); }
-            34%, 61% { transform: translateY(-14px) scale(1.03); }
-            73% { transform: translateY(10px) rotateX(-28deg) scale(0.9); }
-            86% { transform: translateY(-3px) scale(1.01); }
-        }
-
-        @keyframes login-laptop-base-sequence {
-            0%, 13%, 87%, 100% { opacity: 1; transform: none; }
-            28%, 69% { opacity: 0; transform: scaleX(0.55); }
-        }
-
-        @keyframes login-monitor-stand-sequence {
-            0%, 20%, 79%, 100% { opacity: 0; transform: translateX(-50%) scaleY(0.3); }
-            34%, 60% { opacity: 1; transform: translateX(-50%); }
-        }
-
-        @keyframes login-feature-sequence {
-            0% { opacity: 0; transform: translateY(15px) scale(0.88); }
-            12%, 57%, 97%, 100% { opacity: 1; transform: none; }
-            24%, 67% { opacity: 0; transform: translateY(12px) scale(0.88); }
-            38%, 83% { opacity: 1; transform: translateY(-5px) scale(1.03); }
+        @keyframes show-monitor {
+            0%, 19%, 84%, 100% { opacity: 0; transform: translateY(15px) scale(0.85); }
+            32%, 68% { opacity: 1; transform: translateY(0) scale(1); }
         }
 
         @media (prefers-reduced-motion: no-preference) {
-            .login-laptop-screen {
-                animation: login-device-sequence 4.4s ease-in-out;
-            }
-
-            .login-laptop-base {
-                animation: login-laptop-base-sequence 4.4s ease-in-out;
-            }
-
-            .login-monitor-stand {
-                animation: login-monitor-stand-sequence 4.4s ease-in-out;
-            }
-
-            .login-features li {
-                animation: login-feature-sequence 4.4s ease-in-out both;
-            }
-
-            .login-features li:nth-child(2) { animation-delay: 160ms; }
-            .login-features li:nth-child(3) { animation-delay: 320ms; }
+            .device-laptop { animation: show-laptop 4.8s ease-in-out; }
+            .device-monitor { animation: show-monitor 4.8s ease-in-out; }
         }
 
         @media (max-width: 760px) {
@@ -800,23 +781,35 @@
             <p class="login-intro-label">Platform pembelajaran sekolah (LMS)</p>
             <h1 class="login-intro-title" id="login-intro-title">Sekolah Digital Nexus Creative</h1>
             <p class="login-intro-description">
-                Ruang belajar untuk guru dan siswa. Akses materi pelajaran, kumpulkan tugas, dan pantau nilai dalam satu platform.
+                Aplikasi sekolah untuk absensi, pembelajaran e-learning, dan ujian dalam satu platform.
             </p>
-            <div class="login-scene">
-                <div class="login-laptop" aria-hidden="true">
-                    <div class="login-laptop-screen">
-                        <strong><i class="bi bi-grid-1x2-fill"></i> Kelas digital</strong>
-                        <div class="login-laptop-preview"><i class="bi bi-mortarboard-fill"></i></div>
+            <div class="login-scene" aria-hidden="true">
+                <div class="login-device device-laptop">
+                    <div class="device-screen">
+                        <div class="device-heading"><span><i class="bi bi-mortarboard-fill"></i> Portal E-Learning</span><i class="bi bi-grid"></i></div>
+                        <div class="device-content">
+                            <div class="device-card"><i class="bi bi-journal-bookmark"></i> Materi pelajaran<br>Belajar di kelas</div>
+                            <div class="device-card"><i class="bi bi-clipboard-check"></i> Dashboard Ujian<br>Daftar ujian</div>
+                        </div>
                     </div>
-                    <div class="login-laptop-base"></div>
-                    <div class="login-monitor-stand"></div>
+                    <div class="device-laptop-base"></div>
                 </div>
-                <ul class="login-features" role="list">
-                    <li><i class="bi bi-book" aria-hidden="true"></i> Materi</li>
-                    <li><i class="bi bi-clipboard-check" aria-hidden="true"></i> Tugas</li>
-                    <li><i class="bi bi-bar-chart" aria-hidden="true"></i> Nilai</li>
-                </ul>
+                <div class="login-device device-monitor">
+                    <div class="device-screen">
+                        <div class="device-heading"><span><i class="bi bi-calendar-check"></i> Absensi Sekolah</span><i class="bi bi-grid"></i></div>
+                        <div class="device-content">
+                            <div class="device-card"><i class="bi bi-person-check"></i> Kehadiran<br>Hadir di kelas</div>
+                            <div class="device-card"><i class="bi bi-calendar3"></i> Riwayat absen<br>Lihat kehadiran</div>
+                        </div>
+                    </div>
+                    <div class="device-monitor-stand"></div>
+                </div>
             </div>
+            <ul class="login-features" role="list">
+                <li><i class="bi bi-calendar-check" aria-hidden="true"></i> Absensi</li>
+                <li><i class="bi bi-book" aria-hidden="true"></i> E-learning</li>
+                <li><i class="bi bi-clipboard-check" aria-hidden="true"></i> Ujian</li>
+            </ul>
         </section>
 
         <!-- Main Neumorphic Card -->
