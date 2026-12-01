@@ -125,7 +125,9 @@
         }
 
         .login-laptop {
+            position: relative;
             width: 66%;
+            perspective: 650px;
         }
 
         .login-laptop-screen {
@@ -208,27 +210,71 @@
             color: #bfdbfe;
         }
 
-        @keyframes login-laptop-enter {
-            from { opacity: 0; transform: translateY(16px) scale(0.94); }
+        .login-monitor-stand {
+            position: absolute;
+            top: calc(100% - 14px);
+            left: 50%;
+            width: 27%;
+            height: 16px;
+            border-radius: 0 0 4px 4px;
+            background: linear-gradient(#64748b, #a9b8d1);
+            opacity: 0;
+            transform: translateX(-50%);
         }
 
-        @keyframes login-feature-enter {
-            0% { opacity: 0; transform: translateY(16px) scale(0.88); }
-            65% { opacity: 1; transform: translateY(-5px) scale(1.03); }
+        .login-monitor-stand::after {
+            content: "";
+            position: absolute;
+            inset: auto -28% -5px;
+            height: 6px;
+            border-radius: 6px;
+            background: #8495b1;
+        }
+
+        @keyframes login-device-sequence {
+            0%, 12%, 100% { transform: none; }
+            23% { transform: translateY(-12px) rotateX(22deg) scale(0.86); }
+            34%, 61% { transform: translateY(-14px) scale(1.03); }
+            73% { transform: translateY(10px) rotateX(-28deg) scale(0.9); }
+            86% { transform: translateY(-3px) scale(1.01); }
+        }
+
+        @keyframes login-laptop-base-sequence {
+            0%, 13%, 87%, 100% { opacity: 1; transform: none; }
+            28%, 69% { opacity: 0; transform: scaleX(0.55); }
+        }
+
+        @keyframes login-monitor-stand-sequence {
+            0%, 20%, 79%, 100% { opacity: 0; transform: translateX(-50%) scaleY(0.3); }
+            34%, 60% { opacity: 1; transform: translateX(-50%); }
+        }
+
+        @keyframes login-feature-sequence {
+            0% { opacity: 0; transform: translateY(15px) scale(0.88); }
+            12%, 57%, 97%, 100% { opacity: 1; transform: none; }
+            24%, 67% { opacity: 0; transform: translateY(12px) scale(0.88); }
+            38%, 83% { opacity: 1; transform: translateY(-5px) scale(1.03); }
         }
 
         @media (prefers-reduced-motion: no-preference) {
-            .login-laptop {
-                animation: login-laptop-enter 780ms ease-out;
+            .login-laptop-screen {
+                animation: login-device-sequence 4.4s ease-in-out;
+            }
+
+            .login-laptop-base {
+                animation: login-laptop-base-sequence 4.4s ease-in-out;
+            }
+
+            .login-monitor-stand {
+                animation: login-monitor-stand-sequence 4.4s ease-in-out;
             }
 
             .login-features li {
-                animation: login-feature-enter 820ms cubic-bezier(0.2, 0.65, 0.3, 1) both;
+                animation: login-feature-sequence 4.4s ease-in-out both;
             }
 
-            .login-features li:nth-child(1) { animation-delay: 160ms; }
-            .login-features li:nth-child(2) { animation-delay: 340ms; }
-            .login-features li:nth-child(3) { animation-delay: 520ms; }
+            .login-features li:nth-child(2) { animation-delay: 160ms; }
+            .login-features li:nth-child(3) { animation-delay: 320ms; }
         }
 
         @media (max-width: 760px) {
@@ -763,6 +809,7 @@
                         <div class="login-laptop-preview"><i class="bi bi-mortarboard-fill"></i></div>
                     </div>
                     <div class="login-laptop-base"></div>
+                    <div class="login-monitor-stand"></div>
                 </div>
                 <ul class="login-features" role="list">
                     <li><i class="bi bi-book" aria-hidden="true"></i> Materi</li>
