@@ -82,9 +82,17 @@
             grid-template-columns: minmax(0, 1fr) minmax(0, 390px);
             align-items: center;
             gap: clamp(32px, 6vw, 88px);
-            width: min(100%, 1050px);
+            width: min(100%, 1140px);
             margin: auto;
             padding: 88px 28px 40px;
+        }
+
+        .login-intro {
+            padding: clamp(20px, 4vw, 44px);
+            border: 1px solid var(--border-glass);
+            border-radius: 36px;
+            background: radial-gradient(ellipse at 50% 70%, var(--decor-bubble-1), transparent 75%),
+                        var(--bg-card);
         }
 
         .login-intro-label {
@@ -98,7 +106,7 @@
         .login-intro-title {
             margin: 0;
             color: var(--text-title);
-            font-size: clamp(2rem, 4.2vw, 4rem);
+            font-size: clamp(1.85rem, 3.6vw, 3.4rem);
             line-height: 1.08;
             letter-spacing: -0.05em;
         }
@@ -109,16 +117,67 @@
             line-height: 1.65;
         }
 
-        .login-features {
+        .login-scene {
+            position: relative;
+            display: grid;
+            place-items: center;
+            aspect-ratio: 1.65;
+        }
+
+        .login-laptop {
+            width: 66%;
+        }
+
+        .login-laptop-screen {
+            display: grid;
+            align-content: start;
+            gap: 8%;
+            aspect-ratio: 1.65;
+            padding: 8%;
+            border: 6px solid #172540;
+            border-radius: 12px 12px 5px 5px;
+            background: linear-gradient(145deg, #20386f, #122344);
+            color: #fff;
+            box-shadow: 0 18px 35px rgba(15, 23, 42, 0.23);
+        }
+
+        .login-laptop-screen strong {
             display: flex;
-            flex-wrap: wrap;
+            align-items: center;
             gap: 8px;
+            font-size: clamp(0.65rem, 1.6vw, 1rem);
+        }
+
+        .login-laptop-preview {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 50px;
+            border: 1px solid #849fe6;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #345aab, #274380);
+            font-size: clamp(1rem, 3vw, 1.8rem);
+        }
+
+        .login-laptop-base {
+            width: 114%;
+            height: 9px;
+            margin-left: -7%;
+            border-radius: 2px 2px 50% 50%;
+            background: linear-gradient(#a9b8d1, #586b89);
+        }
+
+        .login-features {
+            position: absolute;
+            inset: 0;
             margin: 0;
             padding: 0;
             list-style: none;
+            pointer-events: none;
         }
 
         .login-features li {
+            position: absolute;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -126,9 +185,14 @@
             border: 1px solid var(--border-glass);
             border-radius: 12px;
             background: var(--bg-card);
-            font-size: 0.85rem;
+            font-size: clamp(0.72rem, 1.6vw, 0.9rem);
             font-weight: 700;
+            box-shadow: 0 6px 16px var(--neu-shadow-dark-subtle);
         }
+
+        .login-features li:nth-child(1) { top: 7%; left: 0; }
+        .login-features li:nth-child(2) { top: 30%; right: 0; }
+        .login-features li:nth-child(3) { bottom: 4%; left: 5%; }
 
         .login-features i {
             display: grid;
@@ -144,17 +208,27 @@
             color: #bfdbfe;
         }
 
-        @keyframes login-feature-lift {
-            50% { transform: translateY(-5px); }
+        @keyframes login-laptop-enter {
+            from { opacity: 0; transform: translateY(16px) scale(0.94); }
+        }
+
+        @keyframes login-feature-enter {
+            0% { opacity: 0; transform: translateY(16px) scale(0.88); }
+            65% { opacity: 1; transform: translateY(-5px) scale(1.03); }
         }
 
         @media (prefers-reduced-motion: no-preference) {
-            .login-features i {
-                animation: login-feature-lift 720ms ease-in-out;
+            .login-laptop {
+                animation: login-laptop-enter 780ms ease-out;
             }
 
-            .login-features li:nth-child(2) i { animation-delay: 180ms; }
-            .login-features li:nth-child(3) i { animation-delay: 360ms; }
+            .login-features li {
+                animation: login-feature-enter 820ms cubic-bezier(0.2, 0.65, 0.3, 1) both;
+            }
+
+            .login-features li:nth-child(1) { animation-delay: 160ms; }
+            .login-features li:nth-child(2) { animation-delay: 340ms; }
+            .login-features li:nth-child(3) { animation-delay: 520ms; }
         }
 
         @media (max-width: 760px) {
@@ -676,17 +750,26 @@
     </button>
 
     <main class="login-layout">
-        <section aria-labelledby="login-intro-title">
+        <section class="login-intro" aria-labelledby="login-intro-title">
             <p class="login-intro-label">Platform pembelajaran sekolah (LMS)</p>
             <h1 class="login-intro-title" id="login-intro-title">Sekolah Digital Nexus Creative</h1>
             <p class="login-intro-description">
                 Ruang belajar untuk guru dan siswa. Akses materi pelajaran, kumpulkan tugas, dan pantau nilai dalam satu platform.
             </p>
-            <ul class="login-features" role="list">
-                <li><i class="bi bi-book" aria-hidden="true"></i> Materi</li>
-                <li><i class="bi bi-clipboard-check" aria-hidden="true"></i> Tugas</li>
-                <li><i class="bi bi-bar-chart" aria-hidden="true"></i> Nilai</li>
-            </ul>
+            <div class="login-scene">
+                <div class="login-laptop" aria-hidden="true">
+                    <div class="login-laptop-screen">
+                        <strong><i class="bi bi-grid-1x2-fill"></i> Kelas digital</strong>
+                        <div class="login-laptop-preview"><i class="bi bi-mortarboard-fill"></i></div>
+                    </div>
+                    <div class="login-laptop-base"></div>
+                </div>
+                <ul class="login-features" role="list">
+                    <li><i class="bi bi-book" aria-hidden="true"></i> Materi</li>
+                    <li><i class="bi bi-clipboard-check" aria-hidden="true"></i> Tugas</li>
+                    <li><i class="bi bi-bar-chart" aria-hidden="true"></i> Nilai</li>
+                </ul>
+            </div>
         </section>
 
         <!-- Main Neumorphic Card -->
