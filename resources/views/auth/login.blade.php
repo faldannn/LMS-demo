@@ -175,6 +175,32 @@
             font-size: 1rem;
         }
 
+        .device-screen { padding: 4%; aspect-ratio: 1.4; }
+        .device-heading { margin-bottom: 8px; font-size: clamp(8px, 1.1vw, 12px); }
+        .preview-label { color: #52617c; font-size: 8px; font-weight: 500; }
+        .dashboard-nav { display: flex; gap: 10px; padding: 6px 0; border-block: 1px solid #d9e3f5; color: #47618b; font-size: clamp(7px, 0.9vw, 10px); }
+        .dashboard-section { display: flex; justify-content: space-between; align-items: center; margin: 9px 0 5px; font-size: clamp(7px, 0.9vw, 10px); }
+        .dashboard-tag { color: #2455b7; background: #e0ebff; border-radius: 4px; padding: 3px; }
+        .dashboard-row { display: flex; align-items: center; gap: 7px; padding: 7px; border-radius: 7px; background: #fff; border: 1px solid #d9e3f5; font-size: clamp(7px, 1vw, 11px); }
+        .dashboard-row > i { color: #3566d5; font-size: 18px; }
+        .dashboard-row small, .dashboard-course small { display: block; color: #536582; font-size: 0.8em; margin-top: 3px; }
+        .dashboard-row b { margin-left: auto; padding: 5px; border-radius: 4px; background: #2558c3; color: white; font-size: 0.75em; }
+        .dashboard-course { padding: 7px; border: 1px solid #d9e3f5; border-radius: 7px; background: #fff; font-size: clamp(7px, 0.9vw, 10px); }
+        .dashboard-course > i { display: block; color: #3566d5; font-size: 17px; margin-bottom: 4px; }
+        .course-progress { height: 3px; margin-top: 7px; border-radius: 3px; background: linear-gradient(to right, #4a7be7 65%, #e4eaf4 65%); }
+        .attendance-preview { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; margin-top: 12px; }
+        .qr-preview { position: relative; text-align: center; padding: 8px; background: white; border: 2px solid #537fe0; border-radius: 10px; }
+        .qr-preview > i { display: block; font-size: clamp(45px, 7vw, 83px); color: #162b50; line-height: 1.1; }
+        .qr-preview small { display: block; font-size: 7px; margin-top: 6px; }
+        .attendance-details { display: grid; gap: 8px; font-size: clamp(8px, 1vw, 11px); }
+        .attendance-details small { color: #536582; font-size: 0.8em; line-height: 1.5; }
+        .attendance-status { color: #157052; background: #def6eb; padding: 6px; border-radius: 5px; font-size: 0.8em; }
+        .attendance-days { display: flex; gap: 3px; }
+        .attendance-days span { padding: 4px; border-radius: 4px; background: #e0eee9; color: #157052; }
+        .qr-scan-line { position: absolute; inset: 20% 10% auto; height: 2px; background: #2ab891; }
+        @keyframes qr-preview-scan { to { transform: translateY(55px); } }
+        @media (prefers-reduced-motion: no-preference) { .qr-scan-line { animation: qr-preview-scan 1.2s ease-in-out 2 alternate; animation-delay: 1.4s; } }
+
         .device-laptop-base {
             position: relative;
             width: 115%;
@@ -786,20 +812,25 @@
             <div class="login-scene" aria-hidden="true">
                 <div class="login-device device-laptop">
                     <div class="device-screen">
-                        <div class="device-heading"><span><i class="bi bi-mortarboard-fill"></i> Portal E-Learning</span><i class="bi bi-grid"></i></div>
+                        <div class="device-heading"><span>NEXUS · Dashboard Siswa</span><span class="preview-label">Preview</span></div>
+                        <div class="dashboard-nav"><span>Beranda</span><span>E-learning</span><span>Ujian</span></div>
+                        <div class="dashboard-section"><strong>Ujian tersedia</strong><span class="dashboard-tag">Terjadwal</span></div>
+                        <div class="dashboard-row"><i class="bi bi-clipboard-check"></i><span>Matematika<small>20 soal · 45 menit</small></span><b>Lihat ujian</b></div>
+                        <div class="dashboard-section"><strong>Portal E-Learning</strong><span>Materi kelas</span></div>
                         <div class="device-content">
-                            <div class="device-card"><i class="bi bi-journal-bookmark"></i> Materi pelajaran<br>Belajar di kelas</div>
-                            <div class="device-card"><i class="bi bi-clipboard-check"></i> Dashboard Ujian<br>Daftar ujian</div>
+                            <div class="dashboard-course"><i class="bi bi-play-circle"></i><strong>Video pembelajaran</strong><small>Matematika</small><div class="course-progress"></div></div>
+                            <div class="dashboard-course"><i class="bi bi-file-earmark-text"></i><strong>Modul & tugas</strong><small>Bahasa Indonesia</small><div class="course-progress"></div></div>
                         </div>
                     </div>
                     <div class="device-laptop-base"></div>
                 </div>
                 <div class="login-device device-monitor">
                     <div class="device-screen">
-                        <div class="device-heading"><span><i class="bi bi-calendar-check"></i> Absensi Sekolah</span><i class="bi bi-grid"></i></div>
-                        <div class="device-content">
-                            <div class="device-card"><i class="bi bi-person-check"></i> Kehadiran<br>Hadir di kelas</div>
-                            <div class="device-card"><i class="bi bi-calendar3"></i> Riwayat absen<br>Lihat kehadiran</div>
+                        <div class="device-heading"><span>NEXUS · Absensi QR</span><span class="preview-label">Preview</span></div>
+                        <div class="dashboard-nav"><span>Scan QR</span><span>Riwayat kehadiran</span></div>
+                        <div class="attendance-preview">
+                            <div class="qr-preview"><i class="bi bi-qr-code"></i><span class="qr-scan-line"></span><small>Arahkan QR ke kamera</small></div>
+                            <div class="attendance-details"><strong>Absensi kelas</strong><small>Scan kode QR untuk mencatat kehadiran</small><span class="attendance-status"><i class="bi bi-check-circle-fill"></i> Hadir tercatat</span><small>Riwayat kehadiran</small><div class="attendance-days"><span>S</span><span>S</span><span>R</span><span>K</span><span>J</span></div></div>
                         </div>
                     </div>
                     <div class="device-monitor-stand"></div>
