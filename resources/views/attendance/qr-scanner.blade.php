@@ -291,7 +291,7 @@
 
             await html5QrCode.start(
                 { facingMode: currentFacingMode },
-                { fps: 15, qrbox: { width: 280, height: 280 } },
+                { fps: 15 },
                 (decodedText) => {
                     if (!isProcessing) {
                         handleQrPayload(decodedText);
@@ -350,7 +350,16 @@
                 showScannerAlert(data.message, 'success');
                 renderLatestScan(data.student, data.already_checked_in);
                 prependToFeed(data.student);
-                incrementTodayCount();
+                if (!data.already_checked_in) incrementTodayCount();
+                if ('speechSynthesis' in window) {
+                    const speech = new SpeechSynthesisUtterance(data.message);
+                    speech.lang = 'id-ID';
+                    const voices = window.speechSynthesis.getVoices();
+                    speech.voice = voices.find(voice => voice.lang.startsWith('id') && /Google/i.test(voice.name))
+                        || voices.find(voice => voice.lang.startsWith('id')) || null;
+                    window.speechSynthesis.cancel();
+                    window.speechSynthesis.speak(speech);
+                }
             } else {
                 playBeep(false);
                 showScannerAlert(data.message || 'Gagal memverifikasi siswa.', 'danger');
@@ -373,7 +382,7 @@
 
         if (badge) {
             badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-            badge.textContent = alreadyChecked ? 'Sudah Hadir' : 'Berhasil Hadir';
+            badge.textContent = (alreadyChecked ? 'Sudah tercatat · ' : 'Berhasil · ') + (student.attendance_status || 'hadir');
         }
 
         if (container) {

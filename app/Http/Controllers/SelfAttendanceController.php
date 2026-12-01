@@ -212,10 +212,13 @@ class SelfAttendanceController extends Controller
             'student_id' => $student->id,
         ]);
 
-        $wasAlreadyPresent = $detail->exists && $detail->status === 'hadir';
+        $wasAlreadyPresent = $detail->exists && $detail->check_in !== null;
 
-        $detail->status = 'hadir';
-        $detail->check_in = $detail->check_in ?: now()->format('H:i:s');
+        if (!$wasAlreadyPresent) {
+            $lateLimit = config($session === 'siang' ? 'attendance.late_limit_siang' : 'attendance.late_limit', $session === 'siang' ? '13:00' : '07:15');
+            $detail->status = now()->greaterThan(\Illuminate\Support\Carbon::createFromTimeString($lateLimit)) ? 'terlambat' : 'hadir';
+            $detail->check_in = now()->format('H:i:s');
+        }
         $detail->notes = 'Hadir via Scan QR oleh ' . ($currentUser->name ?? 'Guru');
         $detail->save();
 
@@ -242,15 +245,16 @@ class SelfAttendanceController extends Controller
             'success' => true,
             'already_checked_in' => $wasAlreadyPresent,
             'message' => $wasAlreadyPresent
-                ? "{$student->name} sudah tercatat Hadir sebelumnya."
-                : "Presensi berhasil! {$student->name} tercatat Hadir.",
+                ? "{$student->name} sudah tercatat {$detail->status} sebelumnya."
+                : "Presensi berhasil! {$student->name} tercatat {$detail->status}.",
             'student' => [
                 'id' => $student->id,
                 'name' => $student->name,
                 'nis' => $student->nis,
                 'class_name' => $student->class?->name ?? 'Tanpa Kelas',
                 'photo_url' => $student->photo_url,
-                'check_in_time' => now()->format('H:i:s') . ' WIB',
+                'check_in_time' => $detail->check_in->format('H:i:s') . ' WIB',
+                'attendance_status' => $detail->status,
             ],
             'log' => [
                 'id' => $log->id,
