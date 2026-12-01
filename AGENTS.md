@@ -19,13 +19,15 @@ Project folder ini adalah **LMS Demo System** yang berdiri sendiri (standalone) 
 ---
 
 ## 3. Version Control (Repository Demo LMS)
-- Remote repository demo resmi: `https://github.com/faldannn/LMS-demo.git`
-- **Persetujuan Push Wajib**: DILARANG melakukan `git push` secara otomatis. `git push` HANYA boleh dijalankan setelah mendapatkan persetujuan eksplisit dari pengguna.
-- Alur kerja commit & push saat diminta/disetujui:
+- Remote repository demo resmi: `https://github.com/faldannn/LMS-demo.git` (DILARANG keras push ke remote selain repo ini).
+- **Sinkronisasi Kolaborator**: Sebelum mulai mengedit kode, jalankan `git pull origin main` agar perubahan terbaru dari kolaborator ikut terbawa.
+- **Auto-Push & Auto-Deploy**: Setiap selesai melakukan perubahan kode yang sudah lolos validasi (`php -l`), langsung lakukan commit dan `git push origin main` ke `https://github.com/faldannn/LMS-demo.git` tanpa perlu menunggu konfirmasi lagi, agar Vercel langsung men-deploy pembaruan secara otomatis.
+- Alur kerja standar:
   ```powershell
+  git pull origin main
   git add -A
   git commit -m "<tipe>: <deskripsi perubahan>"
-  # Push HANYA setelah persetujuan pengguna (khusus ke https://github.com/faldannn/LMS-demo.git):
+  # Push otomatis khusus ke https://github.com/faldannn/LMS-demo.git:
   git push origin main
   ```
 
