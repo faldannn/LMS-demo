@@ -346,4 +346,16 @@ class LmsModuleTest extends TestCase
             $this->get(route('student.class-subjects.section',[$this->classSubject,$section]))->assertOk();
         }
     }
+ public function test_admin_draft_schedule_copies_bank_and_can_publish(): void {
+ $admin=User::factory()->create(['role'=>'admin','status'=>true]);
+ $bank=\App\Models\Quiz::create(['class_subject_id'=>$this->classSubject->id,'title'=>'Bank PAI','duration'=>60,'pass_score'=>75]);
+ $bank->is_question_bank=true; $bank->save();
+ \App\Models\Question::create(['quiz_id'=>$bank->id,'question_text'=>'Contoh soal','type'=>'essay','points'=>10,'order_number'=>1,'is_active'=>true]);
+ $this->actingAs($admin)->post(route('cbt.workflow.schedule'),['bank_id'=>$bank->id,'title'=>'Jadwal PAI','start_time'=>now()->addDay()->format('Y-m-d H:i:s'),'end_time'=>now()->addDay()->addHours(2)->format('Y-m-d H:i:s'),'duration'=>60,'pass_score'=>75,'late_tolerance'=>15,'exam_location'=>'Sekolah','publication'=>'draft'])->assertRedirect();
+ $quiz=\App\Models\Quiz::where('title','Jadwal PAI')->firstOrFail();
+ $this->assertFalse($quiz->is_published); $this->assertEquals(15,$quiz->late_tolerance); $this->assertEquals(1,$quiz->questions()->count());
+ $this->post(route('cbt.publish',$quiz))->assertRedirect(); $this->assertTrue($quiz->fresh()->is_published);
+ foreach(['schedule','monitoring','remedial','supervisors'] as $section) $this->get(route('cbt.workflow',$section))->assertOk();
+ $this->get(route('cbt.monitor',$quiz))->assertOk()->assertSee('Belum mengerjakan')->assertSee($this->student->name);
+ }
 }

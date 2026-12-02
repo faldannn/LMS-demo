@@ -9,15 +9,26 @@ use Illuminate\Support\Facades\DB;
 
 class ExamMonitoringController extends Controller
 {
-    public function index(int $id)
+    public function index(Request $request, int $id)
     {
         $quiz = Quiz::with('classSubject')->findOrFail($id);
         $user = auth()->user();
         // Access checked by ExamAccess middleware, including assigned supervisors.
-        $attempts = $quiz->attempts()->with('student')->get();
-        $events = DB::table('exam_events')->whereIn('quiz_attempt_id', $attempts->pluck('id'))
-            ->orderByDesc('id')->get()->groupBy('quiz_attempt_id');
-        return view('cbt.monitor', compact('quiz', 'attempts', 'events'));
+        $attempts = $quiz->attempts()->with('student')->get()->keyBy('student_id');
+        $events = DB::table('exam_events')->whereIn('quiz_attempt_id', $attempts->pluck('id'))->orderByDesc('id')->get()->groupBy('quiz_attempt_id');
+        $students = \App\Models\Student::with('class')->whereIn('class_id',$quiz->all_target_classes->pluck('id'));
+        if($quiz->parent_quiz_id) $students->whereIn('id',DB::table('exam_admissions')->where('quiz_id',$id)->select('student_id'));
+        $rows=$students->orderBy('name')->get()->map(function($student) use($attempts,$events) {
+         $attempt=$attempts->get($student->id); $violations=$events->get($attempt?->id,collect());
+         $status=!$attempt ? 'pending' : ($attempt->isOngoing() ? 'ongoing' : 'completed');
+         return compact('student','attempt','violations','status');
+        });
+        $counts=['all'=>$rows->count(),'pending'=>$rows->where('status','pending')->count(),'ongoing'=>$rows->where('status','ongoing')->count(),'completed'=>$rows->where('status','completed')->count(),'violations'=>$rows->filter(fn($r)=>$r['violations']->isNotEmpty())->count()];
+        $filter=$request->query('filter','all');
+        if($filter==='violations') $rows=$rows->filter(fn($r)=>$r['violations']->isNotEmpty());
+        elseif(in_array($filter,['pending','ongoing','completed'])) $rows=$rows->where('status',$filter);
+        return view('cbt.monitor',compact('quiz','rows','counts','filter'));
+
     }
 
     public function followup(Request $request, int $id)
@@ -48,6 +59,7 @@ class ExamMonitoringController extends Controller
             $copy->is_published = true;
             $copy->save();
             $copy->targetClasses()->sync($quiz->all_target_classes->pluck('id'));
+            foreach(DB::table('exam_supervisors')->where('quiz_id',$quiz->id)->get() as $supervisor) DB::table('exam_supervisors')->insert(['quiz_id'=>$copy->id,'teacher_id'=>$supervisor->teacher_id]);
             foreach ($quiz->questions as $question) {
                 $newQuestion = $question->replicate();
                 $newQuestion->quiz_id = $copy->id;
@@ -90,6 +102,7 @@ class ExamMonitoringController extends Controller
         abort_unless($attempt->student_id === auth()->user()->student?->id, 403);
         abort_unless($attempt->isOngoing(), 409);
         DB::table('quiz_attempts')->where('id', $id)->update([
+            'ip_address' => $request->ip(),
             'device' => mb_substr($request->userAgent() ?? 'Tidak diketahui', 0, 500),
             'last_seen_at' => now(),
         ]);

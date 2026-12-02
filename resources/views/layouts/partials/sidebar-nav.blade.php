@@ -54,7 +54,7 @@
     </a>
     <nav aria-label="Ujian" class="mt-4">
     <div class="px-5 py-2 text-xs font-bold uppercase text-white/60">Ujian</div>
-    @php $examLinks = auth()->user()->isGuru() ? [['subjects','Mapel & Kelola Soal'],['monitoring','Tugas Pengawas']] : [['schedule','Jadwal Ujian'],['subjects','Kelola Soal'],['monitoring','Monitoring Ujian'],['supervisors','Kelola Pengawas'],['grades','Rekap Nilai']]; @endphp
+    @php $examLinks = auth()->user()->isGuru() ? [['subjects','Mapel & Kelola Soal'],['monitoring','Tugas Pengawas']] : [['schedule','Jadwal Ujian'],['subjects','Kelola Soal'],['monitoring','Monitoring Ujian'],['supervisors','Kelola Pengawas'],['grades','Rekap Nilai'],['remedial','Remedial']]; @endphp
     @foreach($examLinks as [$section,$label])
     <a href="{{ $section==='subjects' ? route('cbt.subjects') : route('cbt.workflow',$section) }}" class="mx-3 flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold {{ (request()->route('section')===$section || ($section==='subjects' && request()->routeIs('cbt.subjects','cbt.index','cbt.show'))) ? 'sidebar-active-pill' : 'text-white/75 hover:bg-white/10' }}"><i class="bi bi-journal-check" aria-hidden="true"></i>{{ $label }}</a>
     @endforeach</nav>
@@ -90,7 +90,7 @@
     </a>
     <nav aria-label="Ujian" class="mt-4">
     <div class="px-5 py-2 text-xs font-bold uppercase text-white/60">Ujian</div>
-    @php $examLinks = auth()->user()->isGuru() ? [['subjects','Mapel & Kelola Soal'],['monitoring','Tugas Pengawas']] : [['schedule','Jadwal Ujian'],['subjects','Kelola Soal'],['monitoring','Monitoring Ujian'],['supervisors','Kelola Pengawas'],['grades','Rekap Nilai']]; @endphp
+    @php $examLinks = auth()->user()->isGuru() ? [['subjects','Mapel & Kelola Soal'],['monitoring','Tugas Pengawas']] : [['schedule','Jadwal Ujian'],['subjects','Kelola Soal'],['monitoring','Monitoring Ujian'],['supervisors','Kelola Pengawas'],['grades','Rekap Nilai'],['remedial','Remedial']]; @endphp
     @foreach($examLinks as [$section,$label])
     <a href="{{ $section==='subjects' ? route('cbt.subjects') : route('cbt.workflow',$section) }}" class="mx-3 flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold {{ (request()->route('section')===$section || ($section==='subjects' && request()->routeIs('cbt.subjects','cbt.index','cbt.show'))) ? 'sidebar-active-pill' : 'text-white/75 hover:bg-white/10' }}"><i class="bi bi-journal-check" aria-hidden="true"></i>{{ $label }}</a>
     @endforeach</nav>

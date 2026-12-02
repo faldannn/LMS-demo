@@ -1,14 +1,16 @@
 @extends('layouts.app')
 @section('title','Kelola Soal per Mata Pelajaran')
+@include('cbt.ui')
+@section('page-title','Kelola Bank Soal')
 @section('content')
-<div class="p-6 space-y-6">
+<div class="exam-page">
 <h1 class="text-2xl font-bold">Kelola Soal</h1>
 <p class="text-slate-600">Mapel dari data akademik tampil otomatis. Guru menyiapkan bank soal, kemudian admin menerbitkan jadwal ujian.</p>
-<div class="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
+<div class="exam-grid">
 @forelse($subjects as $cs)
-<article class="bg-white border rounded-2xl overflow-hidden shadow-sm">
-<header class="p-5 bg-indigo-800 text-white"><p class="text-sm">{{ $cs->class?->name }}</p><h2 class="text-xl font-bold">{{ $cs->subject?->name }}</h2><p>{{ $cs->teacher?->user?->name ?? 'Guru belum ditetapkan' }}</p></header>
-<div class="p-5 space-y-4">
+<article class="exam-card">
+<header class="exam-head"><p class="text-sm">{{ $cs->class?->name }}</p><h2 class="text-xl font-bold">{{ $cs->subject?->name }}</h2><p>{{ $cs->teacher?->user?->name ?? 'Guru belum ditetapkan' }}</p></header>
+<div class="exam-body">
 @forelse($banks->get($cs->id, collect()) as $bank)
 <a class="block p-3 border rounded-xl text-indigo-800 font-semibold" href="{{ route('cbt.show',$bank->id) }}">{{ $bank->title }} <span class="block text-sm text-slate-600">{{ $bank->questions_count }} soal · Kelola soal →</span></a>
 @empty <p class="text-slate-500">Belum ada bank soal. Tambahkan paket pertama.</p> @endforelse

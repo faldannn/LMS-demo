@@ -20,7 +20,7 @@ class ExamWorkflowController extends Controller {
  }
  public function listing(Request $request) {
   $section=$request->route('section') ?? 'schedule';
-  $titles=['schedule'=>'Jadwal Ujian','monitoring'=>'Monitoring Ujian','supervisors'=>'Kelola Pengawas','grades'=>'Rekap Nilai'];
+  $titles=['schedule'=>'Jadwal Ujian','monitoring'=>'Monitoring Ujian','supervisors'=>'Kelola Pengawas','grades'=>'Rekap Nilai','remedial'=>'Remedial'];
   abort_unless(isset($titles[$section]),404);
   $query=Quiz::where('is_question_bank',false)->with(['classSubject.subject','classSubject.class'])->withCount(['questions','attempts']);
   if(auth()->user()->isGuru()) {
@@ -29,26 +29,33 @@ class ExamWorkflowController extends Controller {
   }
   $quizzes=$query->orderByDesc('start_time')->get();
   $banks=Quiz::where('is_question_bank',true)->has('questions')->with('classSubject.subject','classSubject.class')->get();
-  $teachers=$section==='supervisors' ? Teacher::with('user')->get() : collect();
+  $teachers=Teacher::with('user')->get();
   $assignments=$section==='supervisors' ? DB::table('exam_supervisors')->get()->groupBy('quiz_id') : collect();
   $title=$titles[$section];
   return view('cbt.workflow',compact('quizzes','banks','section','title','teachers','assignments'));
  }
  public function schedule(Request $request) {
   abort_if(auth()->user()->isGuru(),403);
-  $data=$request->validate(['bank_id'=>'required|integer','title'=>'required|string|max:200','start_time'=>'required|date','end_time'=>'required|date|after:start_time','duration'=>'required|integer|min:5|max:300','pass_score'=>'required|numeric|min:0|max:100']);
+  $data=$request->validate(['late_tolerance'=>'required|integer|min:0|max:180','exam_location'=>'nullable|string|max:200','teacher_id'=>'nullable|exists:teachers,id','publication'=>'required|in:draft,published','bank_id'=>'required|integer','title'=>'required|string|max:200','start_time'=>'required|date','end_time'=>'required|date|after:start_time','duration'=>'required|integer|min:5|max:300','pass_score'=>'required|numeric|min:0|max:100']);
   $bank=Quiz::where('is_question_bank',true)->with('questions.options')->findOrFail($data['bank_id']);
   abort_unless($bank->questions->isNotEmpty(),422,'Bank soal masih kosong.');
   DB::transaction(function() use($bank,$data) {
-   $quiz=$bank->replicate(['uuid']); $quiz->fill(collect($data)->except('bank_id')->all());
-   $quiz->is_question_bank=false; $quiz->is_published=true; $quiz->save();
+   $quiz=$bank->replicate(['uuid']); $quiz->fill(collect($data)->only(['title','start_time','end_time','duration','pass_score'])->all());
+   $quiz->is_question_bank=false; $quiz->is_published=$data['publication']==='published'; $quiz->late_tolerance=$data['late_tolerance']; $quiz->exam_location=$data['exam_location'] ?? null; $quiz->save();
+   if(!empty($data['teacher_id'])) DB::table('exam_supervisors')->insert(['quiz_id'=>$quiz->id,'teacher_id'=>$data['teacher_id']]);
    $quiz->targetClasses()->sync([$bank->classSubject->class_id]);
    foreach($bank->questions as $question) {
     $copy=$question->replicate(); $copy->quiz_id=$quiz->id; $copy->save();
     foreach($question->options as $option) { $opt=$option->replicate(); $opt->question_id=$copy->id; $opt->save(); }
    }
   });
-  return back()->with('success','Jadwal diterbitkan untuk kelas mapel. Salinan soal ujian tersimpan.');
+  return back()->with('success','Jadwal disimpan untuk kelas mapel. Salinan soal ujian tersimpan.');
+ }
+ public function publish(int $id) {
+  abort_if(auth()->user()->isGuru(),403);
+  $quiz=Quiz::where('is_question_bank',false)->findOrFail($id);
+  abort_unless($quiz->questions()->exists() && $quiz->start_time && $quiz->end_time,422,'Lengkapi soal dan waktu ujian.');
+  $quiz->is_published=true; $quiz->save(); return back()->with('success','Jadwal diterbitkan.');
  }
  public function supervisors(Request $request, int $id) {
   abort_if(auth()->user()->isGuru(),403);

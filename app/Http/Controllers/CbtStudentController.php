@@ -85,6 +85,7 @@ class CbtStudentController extends Controller
 
         try {
             $attempt = $this->cbtService->startAttempt($quiz, $student, $request->token);
+            \Illuminate\Support\Facades\DB::table('quiz_attempts')->where('id',$attempt->id)->update(['device'=>mb_substr($request->userAgent() ?? '',0,500),'ip_address'=>$request->ip(),'last_seen_at'=>now()]);
 
             return redirect()->route('cbt.student.exam', $attempt->id);
         } catch (\InvalidArgumentException $e) {

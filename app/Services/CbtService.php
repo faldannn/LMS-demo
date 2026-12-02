@@ -154,7 +154,7 @@ class CbtService
             return $existingAttempt;
         }
 
-        if ($quiz->start_time && now()->gt($quiz->start_time) &&
+        if ($quiz->start_time && now()->gt($quiz->start_time->copy()->addMinutes((int) $quiz->late_tolerance)) &&
             !DB::table('exam_admissions')->where('quiz_id', $quiz->id)->where('student_id', $student->id)->exists()) {
             throw new \InvalidArgumentException('Anda terlambat. Minta izin masuk ujian kepada admin.');
         }
