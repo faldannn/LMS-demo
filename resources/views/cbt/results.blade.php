@@ -33,6 +33,16 @@
 
 @section('content')
 <div class="space-y-6 p-4 sm:p-6 lg:p-8">
+    <section class="rounded-2xl border border-slate-200 bg-white p-5">
+        <h2 class="font-bold text-lg"><a href="{{ route('cbt.monitor', $quiz->id) }}">Monitoring Peserta Ujian →</a></h2>
+        <p class="text-sm text-slate-500 mt-1">Status berdasarkan data pengerjaan yang tersimpan. Muat ulang untuk memperbarui.</p>
+        <div class="grid grid-cols-3 gap-3 mt-4">
+            <div><strong class="text-2xl">{{ $quiz->attempts->count() }}</strong><p>Mulai ujian</p></div>
+            <div><strong class="text-2xl">{{ $quiz->attempts->filter(fn ($attempt) => $attempt->isOngoing())->count() }}</strong><p>Sedang mengerjakan</p></div>
+            <div><strong class="text-2xl">{{ $quiz->attempts->filter(fn ($attempt) => $attempt->isCompleted())->count() }}</strong><p>Selesai</p></div>
+        </div>
+        <p class="text-sm mt-3">KKM ujian {{ $quiz->pass_score }} · Nilai dihitung dari poin yang diperoleh dibanding total bobot soal.</p>
+    </section>
     {{-- BREADCRUMB & HEADER --}}
     <div class="no-print flex items-center gap-2 text-xs font-semibold text-slate-500">
         <a href="{{ route('cbt.index') }}" class="hover:text-emerald-600 transition">Ujian CBT</a>

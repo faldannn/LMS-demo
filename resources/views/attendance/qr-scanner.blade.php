@@ -105,6 +105,11 @@
                 </div>
 
                 {{-- Viewfinder Kamera --}}
+                <label for="scanAction" class="block text-white mb-3">Jenis absensi</label>
+                <select id="scanAction" class="rounded-lg p-2 mb-4 text-slate-900">
+                    <option value="check_in">Absen masuk</option>
+                    <option value="check_out">Absen pulang</option>
+                </select>
                 <div class="scanner-box">
                     <div class="scanner-laser" id="scannerLaser"></div>
                     <div class="scan-corner corner-tl"></div>
@@ -338,6 +343,7 @@
                 },
                 body: JSON.stringify({
                     qr_code: code,
+                    action: document.getElementById('scanAction').value,
                     device_type: 'Scanner Kamera Guru/Admin',
                     browser: navigator.userAgent.includes('Mobile') ? 'Mobile Camera' : 'Desktop/Webcam'
                 })
@@ -398,7 +404,7 @@
                             NIS: ${student.nis} • ${student.class_name}
                         </div>
                         <div class="text-[11px] text-emerald-700 font-bold mt-1 font-mono">
-                            Jam Hadir: ${student.check_in_time}
+                            Waktu: ${student.check_in_time}
                         </div>
                     </div>
                 </div>

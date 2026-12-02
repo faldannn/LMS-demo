@@ -81,6 +81,9 @@ Route::middleware(['auth', 'check.active'])->group(function () {
     // CBT Internal System - Admin & Guru Management
     Route::middleware('can:access-staff')->prefix('cbt')->name('cbt.')->group(function () {
         Route::get('/', [\App\Http\Controllers\CbtController::class, 'index'])->name('index');
+        Route::post('/detail/{id}/followup', [\App\Http\Controllers\ExamMonitoringController::class, 'followup'])->name('followup');
+        Route::post('/detail/{id}/monitor', [\App\Http\Controllers\ExamMonitoringController::class, 'settings'])->name('monitor.settings');
+        Route::get('/detail/{id}/monitor', [\App\Http\Controllers\ExamMonitoringController::class, 'index'])->name('monitor');
         Route::get('/create', [\App\Http\Controllers\CbtController::class, 'create'])->name('create');
         Route::post('/', [\App\Http\Controllers\CbtController::class, 'store'])->name('store');
         Route::get('/detail/{id}', [\App\Http\Controllers\CbtController::class, 'show'])->name('show');
@@ -98,6 +101,7 @@ Route::middleware(['auth', 'check.active'])->group(function () {
 
     // CBT Internal System - Siswa Exam Portal & Room
     Route::middleware('can:access-siswa')->prefix('cbt/student')->name('cbt.student.')->group(function () {
+        Route::post('/attempts/{id}/event', [\App\Http\Controllers\ExamMonitoringController::class, 'event'])->name('event');
         Route::get('/', [\App\Http\Controllers\CbtStudentController::class, 'index'])->name('index');
         Route::post('/start/{quizId}', [\App\Http\Controllers\CbtStudentController::class, 'start'])->name('start');
         Route::get('/exam/{attemptId}', [\App\Http\Controllers\CbtStudentController::class, 'examRoom'])->name('exam');

@@ -74,6 +74,7 @@ class ImportSyncTest extends TestCase
 
     public function test_sync_cbt_after_import_job_sends_http_requests(): void
     {
+        config(['services.cbt.sync_secret_key' => 'local-test-secret']);
         Http::fake();
 
         // 1. Create a teacher

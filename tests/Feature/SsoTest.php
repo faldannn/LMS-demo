@@ -15,6 +15,7 @@ class SsoTest extends TestCase
 
     public function test_posts_a_valid_jwt_token_to_cbt_without_exposing_it_in_a_url()
     {
+        config(['services.cbt.sync_secret_key' => str_repeat('test-only-', 4)]);
         /** @var User $user */
         $user = User::factory()->create([
             'username' => 'testusersso',
@@ -34,7 +35,7 @@ class SsoTest extends TestCase
         $token = html_entity_decode($matches[1] ?? '');
         $this->assertNotSame('', $token);
 
-        $secretKey = env('SYNC_SECRET_KEY', 'isi_kunci_rahasia_sso_123');
+        $secretKey = config('services.cbt.sync_secret_key');
         $decoded = JWT::decode($token, new Key($secretKey, 'HS256'));
 
         $this->assertEquals('testusersso', $decoded->uid);

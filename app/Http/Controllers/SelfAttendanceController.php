@@ -142,6 +142,7 @@ class SelfAttendanceController extends Controller
 
         $request->validate([
             'qr_code' => 'required|string',
+            'action' => 'nullable|in:check_in,check_out',
             'class_id' => 'nullable|exists:classes,id',
             'session' => 'nullable|string',
         ]);
@@ -188,6 +189,42 @@ class SelfAttendanceController extends Controller
                 'success' => false,
                 'message' => "Siswa {$student->name} berasal dari kelas {$student->class?->name}, bukan kelas {$filterClass?->name}.",
             ], 422);
+        }
+
+        if ($request->input('action') === 'check_out') {
+            $session = $student->class?->session ?? 'pagi';
+            $suffix = $session === 'siang' ? '_siang' : '';
+            $now = now();
+            $start = \Illuminate\Support\Carbon::createFromTimeString(config('attendance.student_checkout_start' . $suffix));
+            $end = \Illuminate\Support\Carbon::createFromTimeString(config('attendance.student_checkout_end' . $suffix));
+            if ($now->lt($start) || $now->gt($end)) {
+                return response()->json(['success' => false, 'message' => 'Absen pulang dibuka pukul ' . $start->format('H:i') . '–' . $end->format('H:i') . ' WIB.'], 422);
+            }
+            return \Illuminate\Support\Facades\DB::transaction(function () use ($student, $session, $now) {
+                $detail = AttendanceDetail::where('student_id', $student->id)
+                    ->whereHas('attendance', fn ($query) => $query->whereDate('date', today())->where('session', $session))
+                    ->lockForUpdate()->first();
+                if (!$detail || !$detail->check_in) {
+                    return response()->json(['success' => false, 'message' => 'Siswa belum absen masuk hari ini.'], 422);
+                }
+                $already = $detail->check_out !== null;
+                if (!$already) {
+                    $detail->check_out = $now->format('H:i:s');
+                    $detail->save();
+                }
+                return response()->json([
+                    'success' => true,
+                    'already_checked_in' => true,
+                    'message' => $student->name . ($already ? ' sudah absen pulang.' : ' berhasil absen pulang.'),
+                    'student' => [
+                        'id' => $student->id, 'name' => $student->name, 'nis' => $student->nis,
+                        'class_name' => $student->class?->name ?? 'Tanpa Kelas',
+                        'photo_url' => $student->photo_url,
+                        'attendance_status' => 'pulang',
+                        'check_in_time' => $detail->check_out->format('H:i:s') . ' WIB',
+                    ],
+                ]);
+            });
         }
 
         $date = today()->toDateString();

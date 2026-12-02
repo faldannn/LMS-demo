@@ -134,6 +134,10 @@ class CbtService
             throw new \InvalidArgumentException('Token ujian tidak valid atau sudah kedaluwarsa. Silakan periksa token 5-menit terbaru dari pengawas ujian.');
         }
 
+        if ($quiz->parent_quiz_id && !DB::table('exam_admissions')->where('quiz_id', $quiz->id)->where('student_id', $student->id)->exists()) {
+            throw new \InvalidArgumentException('Anda belum ditugaskan untuk ujian susulan/remedial ini.');
+        }
+
         if (!$quiz->isActive()) {
             throw new \InvalidArgumentException('Ujian belum dimulai atau jadwal pengerjaan telah berakhir.');
         }
@@ -148,6 +152,11 @@ class CbtService
                 throw new \InvalidArgumentException('Anda sudah menyelesaikan ujian ini dan tidak dapat mengulanginya lagi.');
             }
             return $existingAttempt;
+        }
+
+        if ($quiz->start_time && now()->gt($quiz->start_time) &&
+            !DB::table('exam_admissions')->where('quiz_id', $quiz->id)->where('student_id', $student->id)->exists()) {
+            throw new \InvalidArgumentException('Anda terlambat. Minta izin masuk ujian kepada admin.');
         }
 
         $now = now();

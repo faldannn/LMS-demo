@@ -669,5 +669,40 @@
             sidebar.classList.toggle('hidden');
         }
     </script>
+<script>
+    const fullscreenButton = document.createElement('button');
+    fullscreenButton.textContent = document.fullscreenEnabled ? 'Aktifkan fullscreen ujian' : 'Fullscreen tidak didukung browser ini';
+    fullscreenButton.type = 'button';
+    fullscreenButton.style.cssText = 'position:fixed;bottom:16px;left:16px;z-index:999;padding:10px;background:#1d4ed8;color:white;border-radius:8px';
+    fullscreenButton.disabled = !document.fullscreenEnabled;
+    fullscreenButton.onclick = async () => {
+        try { await document.documentElement.requestFullscreen(); }
+        catch (error) { fullscreenButton.textContent = 'Fullscreen ditolak. Coba lagi'; }
+    };
+    document.body.appendChild(fullscreenButton);
+    async function reportExamEvent(type) {
+        try {
+            const response = await fetch(@json(route('cbt.student.event', $attempt->id)), {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': @json(csrf_token())},
+                body: JSON.stringify({event_id: crypto.randomUUID(), type}),
+                keepalive: true
+            });
+            if (response.ok && (await response.json()).finished) {
+                location.href = @json(route('cbt.student.result', $attempt->id));
+            }
+        } catch (error) {
+            console.warn('Aktivitas ujian belum terkirim.');
+        }
+    }
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) reportExamEvent('hidden');
+    });
+    document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement) reportExamEvent('fullscreen_exit');
+    });
+    reportExamEvent('heartbeat');
+    setInterval(() => reportExamEvent('heartbeat'), 30000);
+</script>
 </body>
 </html>

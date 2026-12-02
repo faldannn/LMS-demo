@@ -64,6 +64,7 @@ class ModernAttendanceTest extends TestCase
 
     public function test_self_checkin_with_gps_fallback_succeeds(): void
     {
+        $this->travelTo(now()->setTime(8, 0));
         $photo = UploadedFile::fake()->image('face.jpg');
 
         $this->actingAs($this->siswaUser)
@@ -115,7 +116,7 @@ class ModernAttendanceTest extends TestCase
         $this->actingAs($this->siswaUser)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Presensi Wajah & GPS', false)
+            ->assertSee('Presensi Siswa (Foto &amp; GPS)', false)
             ->assertDontSee('Scan QR Absensi');
     }
 }
