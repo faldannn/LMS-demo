@@ -29,6 +29,15 @@ class ExamWorkflowController extends Controller {
    abort_unless($section==='monitoring',403);
    $query->whereIn('id',DB::table('exam_supervisors')->where('teacher_id',auth()->user()->teacher?->id ?? 0)->select('quiz_id'));
   }
+  if($section==='remedial') {
+   $candidates=\App\Models\QuizAttempt::with(['student.class','quiz.classSubject.subject'])
+    ->whereIn('status',['completed','timed_out'])->where('needs_grading',false)->whereNotNull('score')
+    ->whereHas('quiz',fn($q)=>$q->where('is_question_bank',false))
+    ->whereColumn('score','<',DB::raw('(select pass_score from quizzes where quizzes.id = quiz_attempts.quiz_id)'))
+    ->orderByDesc('id')->get();
+   $remedials=Quiz::where('exam_kind','remedial')->where('is_question_bank',false)->with('classSubject.subject')->withCount('attempts')->latest()->get();
+   return view('cbt.remedial',compact('candidates','remedials'));
+  }
   $quizzes=$query->orderByDesc('start_time')->get();
   $banks=Quiz::where('is_question_bank',true)->has('questions')->with('classSubject.subject','classSubject.class')->get();
   $teachers=Teacher::with('user')->get();

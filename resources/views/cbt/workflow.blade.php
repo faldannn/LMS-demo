@@ -48,7 +48,7 @@
 <a class="exam-button" href="{{ route('cbt.subjects',['mapel'=>$quiz->class_subject_id]) }}">KELOLA SOAL (BANK)</a>
 <div class="exam-actions"><a class="exam-button green" href="{{ route('cbt.results',$quiz->id) }}">Hasil</a>
 <details><summary class="exam-button">Susulan</summary>@include('cbt.followup',['followupKind'=>'makeup'])</details>
-<details><summary class="exam-button amber">Remedial</summary>@include('cbt.followup',['followupKind'=>'remedial'])</details>
+
 @if(!$quiz->is_published)<form method="POST" action="{{ route('cbt.publish',$quiz->id) }}">@csrf<button class="exam-button">Terbitkan</button></form>@endif</div>
 @endunless
 @endif

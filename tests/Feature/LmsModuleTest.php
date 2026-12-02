@@ -359,4 +359,15 @@ class LmsModuleTest extends TestCase
  foreach(['schedule','monitoring','remedial','supervisors'] as $section) $this->get(route('cbt.workflow',$section))->assertOk();
  $this->get(route('cbt.monitor',$quiz))->assertOk()->assertSee('Belum mengerjakan')->assertSee($this->student->name);
  }
+ public function test_remedial_page_only_lists_final_scores_below_kkm(): void {
+ $admin=User::factory()->create(['role'=>'admin','status'=>true]);
+ $quiz=\App\Models\Quiz::create(['class_subject_id'=>$this->classSubject->id,'title'=>'Ujian perbaikan tes','duration'=>60,'pass_score'=>75]);
+ $attempt=\App\Models\QuizAttempt::create(['quiz_id'=>$quiz->id,'student_id'=>$this->student->id,'start_time'=>now(),'status'=>'completed','score'=>60,'needs_grading'=>false]);
+ $this->actingAs($admin)->get(route('cbt.workflow','remedial'))->assertOk()->assertSee($this->student->name)->assertSee('Jadwalkan remedial');
+ $this->get(route('cbt.workflow','schedule'))->assertOk()->assertDontSee('Jadwalkan remedial')->assertDontSee('summary class="exam-button amber">Remedial',false);
+ $attempt->update(['needs_grading'=>true]);
+ $this->get(route('cbt.workflow','remedial'))->assertOk()->assertDontSee($this->student->name)->assertSee('Belum ada nilai final');
+ $attempt->update(['needs_grading'=>false,'score'=>80]);
+ $this->get(route('cbt.workflow','remedial'))->assertOk()->assertDontSee($this->student->name);
+ }
 }
