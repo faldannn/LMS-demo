@@ -19,6 +19,13 @@ class CheckActiveUser
                     ->withErrors(['status' => 'Akun Anda telah dinonaktifkan.']);
             }
 
+            if ($user->external_supervisor) {
+                $name=$request->route()?->getName();
+                $allowed=['profile','profile.update','profile.password','logout','cbt.monitor','cbt.token.poll'];
+                $listing=$name==='cbt.workflow' && $request->route('section')==='monitoring';
+                if($name==='dashboard') return redirect()->route('cbt.workflow','monitoring');
+                abort_unless($listing || in_array($name,$allowed,true),403,'Akun pengawas luar hanya dapat mengakses monitoring yang ditugaskan.');
+            }
             if ($user->needsPasswordChange()) {
                 $routeName = $request->route()?->getName();
                 $allowed = ['profile', 'profile.update', 'profile.password', 'logout'];

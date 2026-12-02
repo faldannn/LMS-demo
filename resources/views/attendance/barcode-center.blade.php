@@ -77,7 +77,7 @@
                     <option value="">-- Semua Kelas --</option>
                     @foreach($classes as $c)
                         <option value="{{ $c->id }}" {{ (string)$selectedClassId === (string)$c->id ? 'selected' : '' }}>
-                            {{ $c->name }} ({{ $c->students_count ?? $c->students()->count() }} Siswa)
+                            {{ $c->name }} ({{ $c->students_count ?? 0 }} Siswa)
                         </option>
                     @endforeach
                 </select>
@@ -155,7 +155,7 @@
             @empty
                 <div class="col-span-full py-16 text-center bg-white rounded-3xl border border-slate-200 text-slate-400">
                     <i class="bi bi-inbox text-4xl text-slate-300 block mb-2"></i>
-                    Tidak ada siswa ditemukan pada kelas ini.
+                    Tidak ada siswa aktif yang cocok dengan filter ini. Pilih Semua Kelas atau ubah pencarian untuk melihat kartu siswa yang tersedia.
                 </div>
             @endforelse
         </div>

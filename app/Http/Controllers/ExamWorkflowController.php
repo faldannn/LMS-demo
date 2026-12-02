@@ -22,7 +22,7 @@ class ExamWorkflowController extends Controller {
  }
  public function listing(Request $request) {
   $section=$request->route('section') ?? 'schedule';
-  $titles=['schedule'=>'Jadwal Ujian','monitoring'=>'Monitoring Ujian','supervisors'=>'Kelola Pengawas','grades'=>'Rekap Nilai','remedial'=>'Remedial'];
+  $titles=['schedule'=>'Jadwal Ujian','monitoring'=>'Monitoring Ujian','supervisors'=>'Kelola Pengawas','grades'=>'Rekap Nilai','remedial'=>'Remedial','external'=>'Pengawas Luar'];
   abort_unless(isset($titles[$section]),404);
   $query=Quiz::where('is_question_bank',false)->with(['classSubject.subject','classSubject.class'])->withCount(['questions','attempts','attempts as completed_count'=>fn($q)=>$q->whereIn('status',['completed','timed_out']),'attempts as grading_count'=>fn($q)=>$q->where('needs_grading',true)]);
   if(auth()->user()->isGuru()) {
@@ -37,6 +37,13 @@ class ExamWorkflowController extends Controller {
     ->orderByDesc('id')->get();
    $remedials=Quiz::where('exam_kind','remedial')->where('is_question_bank',false)->with('classSubject.subject')->withCount('attempts')->latest()->get();
    return view('cbt.remedial',compact('candidates','remedials'));
+  }
+  if($section==='external' || $section==='supervisors') {
+   $external=$section==='external';
+   $teachers=Teacher::with('user')->whereHas('user',fn($q)=>$q->where('external_supervisor',$external))->orderBy('name')->get();
+   $quizzes=Quiz::where('is_question_bank',false)->with('classSubject.subject')->orderByDesc('start_time')->get();
+   $assignments=DB::table('exam_supervisors')->get()->groupBy('teacher_id');
+   return view('cbt.supervisors',compact('teachers','quizzes','assignments','external'));
   }
   $quizzes=$query->orderByDesc('start_time')->get();
   $banks=Quiz::where('is_question_bank',true)->has('questions')->with('classSubject.subject','classSubject.class')->get();
@@ -61,6 +68,29 @@ class ExamWorkflowController extends Controller {
    }
   });
   return back()->with('success','Jadwal disimpan untuk kelas mapel. Salinan soal ujian tersimpan.');
+ }
+ public function externalAccount(Request $request) {
+  abort_unless(auth()->user()->isKepalaSekolah(),403);
+  $data=$request->validate(['name'=>'required|string|max:150','username'=>'required|alpha_dash|max:80|unique:users,username','phone'=>'nullable|string|max:30']);
+  $password=\Illuminate\Support\Str::password(14);
+  DB::transaction(function() use($data,$password) {
+   $user=\App\Models\User::create(['name'=>$data['name'],'username'=>$data['username'],'password'=>\Illuminate\Support\Facades\Hash::make($password),'role'=>'guru','status'=>true]);
+   $user->external_supervisor=true; $user->save();
+   Teacher::create(['user_id'=>$user->id,'name'=>$data['name'],'phone'=>$data['phone'] ?? null,'status'=>true]);
+  });
+  return back()->with('success','Akun dibuat. Login: '.$data['username'].' | Password awal: '.$password);
+ }
+ public function assignSupervisor(Request $request, int $teacherId) {
+  abort_unless(auth()->user()->isKepalaSekolah(),403);
+  Teacher::findOrFail($teacherId);
+  $data=$request->validate(['quizzes'=>'nullable|array','quizzes.*'=>'integer|distinct|exists:quizzes,id']);
+  $ids=$data['quizzes'] ?? [];
+  abort_if(Quiz::whereIn('id',$ids)->where('is_question_bank',true)->exists(),422);
+  DB::transaction(function() use($teacherId,$ids) {
+   DB::table('exam_supervisors')->where('teacher_id',$teacherId)->delete();
+   foreach($ids as $id) DB::table('exam_supervisors')->insert(['quiz_id'=>$id,'teacher_id'=>$teacherId]);
+  });
+  return back()->with('success','Penugasan pengawas disimpan.');
  }
  public function publish(int $id) {
   abort_if(auth()->user()->isGuru(),403);

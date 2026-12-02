@@ -326,9 +326,13 @@
         }
     }
 
+    let lastScanKey = null;
+    let lastScanAt = 0;
     // Handle Payload QR Code
     async function handleQrPayload(code) {
-        if (isProcessing) return;
+        const scanKey=code+'|'+document.getElementById('scanAction').value;
+        if (isProcessing || (scanKey===lastScanKey && Date.now()-lastScanAt<2500)) return;
+        lastScanKey=scanKey; lastScanAt=Date.now();
         isProcessing = true;
 
         showScannerAlert('Memproses: ' + code + '...', 'info');
@@ -336,6 +340,7 @@
         try {
             const res = await fetch(SCAN_API_URL, {
                 method: 'POST',
+                signal: AbortSignal.timeout(15000),
                 headers: {
                     'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': CSRF_TOKEN,
@@ -374,10 +379,7 @@
             playBeep(false);
             showScannerAlert('Kesalahan koneksi: ' + e.message, 'danger');
         } finally {
-            // Delay 1.8 detik sebelum mengizinkan scan berikutnya agar tidak multi-trigger
-            setTimeout(() => {
-                isProcessing = false;
-            }, 1800);
+            isProcessing = false;
         }
     }
 

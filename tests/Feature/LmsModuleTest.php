@@ -370,4 +370,27 @@ class LmsModuleTest extends TestCase
  $attempt->update(['needs_grading'=>false,'score'=>80]);
  $this->get(route('cbt.workflow','remedial'))->assertOk()->assertDontSee($this->student->name);
  }
+ public function test_monitoring_requires_assignment_and_external_account_is_restricted(): void {
+ $admin=User::factory()->create(['role'=>'admin','status'=>true]);
+ $quiz=\App\Models\Quiz::create(['class_subject_id'=>$this->classSubject->id,'title'=>'Ujian akses','duration'=>60,'pass_score'=>75]);
+ $this->actingAs($this->guruUser)->get(route('cbt.monitor',$quiz))->assertForbidden();
+ $this->actingAs($admin)->post(route('cbt.supervisor.assign',$this->teacher),['quizzes'=>[$quiz->id]])->assertRedirect();
+ $this->actingAs($this->guruUser)->get(route('cbt.monitor',$quiz))->assertOk();
+ $this->get(route('cbt.workflow','monitoring'))->assertSee('Ujian akses');
+ $this->actingAs($admin)->post(route('cbt.external.store'),['name'=>'Pengawas luar tes','username'=>'LUAR-TEST'])->assertRedirect();
+ $external=User::where('username','LUAR-TEST')->firstOrFail();
+ $this->assertTrue((bool)$external->external_supervisor);
+ $this->post(route('cbt.supervisor.assign',$external->teacher),['quizzes'=>[$quiz->id]])->assertRedirect();
+ $this->actingAs($external)->get(route('cbt.monitor',$quiz))->assertOk();
+ $this->get(route('cbt.subjects'))->assertForbidden();
+ $this->get(route('attendance.barcode-center'))->assertForbidden();
+ $this->actingAs($admin)->post(route('cbt.supervisor.assign',$this->teacher),[])->assertRedirect();
+ $this->actingAs($this->guruUser)->get(route('cbt.monitor',$quiz))->assertForbidden();
+ }
+ public function test_barcode_center_defaults_to_all_classes_and_scanner_resolves_student(): void {
+ $admin=User::factory()->create(['role'=>'admin','status'=>true]);
+ $this->actingAs($admin)->get(route('attendance.barcode-center'))->assertOk()->assertSee($this->student->name)->assertViewHas('selectedClassId',null);
+ $this->actingAs($this->guruUser)->postJson(route('attendance.scan-student-qr'),['qr_code'=>'LMS-'.$this->student->nis])->assertOk()->assertJsonPath('student.id',$this->student->id);
+ $this->postJson(route('attendance.scan-student-qr'),['qr_code'=>'NOT-A-STUDENT'])->assertNotFound();
+ }
 }

@@ -148,31 +148,11 @@ class SelfAttendanceController extends Controller
         ]);
 
         $rawCode = trim($request->input('qr_code'));
-        $student = null;
-
-        // 1. Resolve student dari payload QR (format LMS-2025001 atau SIABSEN-2025001)
-        if (str_starts_with($rawCode, 'LMS-') || str_starts_with($rawCode, 'SIABSEN-')) {
-            $nis = str_replace(['LMS-', 'SIABSEN-'], '', $rawCode);
-            $student = Student::with('class')->where('nis', $nis)->first();
-        }
-
-        // Cek langsung berdasarkan NIS
-        if (!$student) {
-            $student = Student::with('class')->where('nis', $rawCode)->first();
-        }
-
-        // Cek berdasarkan RFID atau NISN (alat pink / barcode RFID)
-        if (!$student) {
-            $student = Student::with('class')
-                ->where('rfid', $rawCode)
-                ->orWhere('nisn', $rawCode)
-                ->first();
-        }
-
-        // Cek via helper QrAttendanceService
-        if (!$student) {
-            $student = app(QrAttendanceService::class)->resolveStudentFromQr($rawCode);
-        }
+        $nis=preg_replace('/^(LMS-|SIABSEN-)/','',$rawCode);
+        $student=Student::with('class')->where(function($q) use($rawCode,$nis) {
+            $q->where('nis',$nis)->orWhere('rfid',$rawCode)->orWhere('nisn',$rawCode);
+        })->first();
+        if(!$student && strlen($rawCode)>80) $student=app(QrAttendanceService::class)->resolveStudentFromQr($rawCode);
 
         if (!$student) {
             return response()->json([

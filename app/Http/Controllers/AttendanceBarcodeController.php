@@ -23,9 +23,9 @@ class AttendanceBarcodeController extends Controller
     {
         $this->authorizeStaff();
 
-        $classes = Classes::orderBy('name')->get();
+        $classes = Classes::withCount(['students'=>fn($q)=>$q->where('status',true)])->orderBy('name')->get();
         $targetType = $request->input('target', 'student'); // 'student' or 'teacher'
-        $selectedClassId = $request->input('class_id', $classes->first()?->id);
+        $selectedClassId = $request->input('class_id');
         $search = trim($request->input('q', ''));
         $barcodeType = $request->input('type', 'both'); // 'code128', 'qrcode', 'both'
 
