@@ -339,6 +339,7 @@ class LmsModuleTest extends TestCase
         $bank = \App\Models\Quiz::where('title','Paket latihan')->firstOrFail();
         $this->assertTrue((bool) $bank->is_question_bank);
         $this->get(route('cbt.show',$bank))->assertOk();
+        $this->get(route('cbt.subjects',['mapel'=>$this->classSubject->id]))->assertOk()->assertSee('Paket latihan');
         $this->get(route('cbt.create'))->assertForbidden();
         $this->post(route('cbt.workflow.schedule'),[])->assertForbidden();
         $this->actingAs($this->siswaUser)->get(route('cbt.student.index'))->assertOk()->assertDontSee('Paket latihan');

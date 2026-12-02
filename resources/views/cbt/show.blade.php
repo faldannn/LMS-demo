@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Scheherazade+New:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
+    .bank-detail .bank-question{background:white;border:1px solid #e0e6f0;border-radius:26px;padding:26px;margin:20px 0;box-shadow:0 5px 20px #dde4f030}.bank-detail .flex.flex-wrap.items-center.gap-2>button{border-radius:16px;padding:14px 20px}.bank-detail .exam-hero{flex-wrap:wrap}
     .math-content {
         line-height: 1.8;
     }
@@ -35,15 +36,11 @@
 </style>
 @endpush
 
+@include('cbt.ui')
+@section('page-title','Bank Soal')
 @section('content')
-<div class="space-y-6 p-4 sm:p-6 lg:p-8">
-    {{-- BREADCRUMB --}}
-    <div class="flex items-center gap-2 text-xs font-semibold text-slate-500">
-        <a href="{{ route('cbt.index') }}" class="hover:text-emerald-600 transition">Ujian CBT</a>
-        <i class="bi bi-chevron-right text-[10px]"></i>
-        <span class="text-slate-900 truncate max-w-xs">{{ $quiz->title }}</span>
-    </div>
-
+<div class="exam-page bank-detail">
+    <header class="exam-hero"><div class="exam-icon" style="background:#0f172a"><i class="bi bi-book" aria-hidden="true"></i></div><div style="flex:1"><span class="exam-chip">BANK SOAL · {{ $quiz->classSubject?->class?->name }}</span><h1 style="margin-top:14px">{{ $quiz->classSubject?->subject?->name }}</h1><p class="exam-muted">{{ $quiz->title }} · {{ $quiz->questions->count() }} butir soal terdata</p></div><a class="exam-button" href="{{ route('cbt.subjects',['mapel'=>$quiz->class_subject_id]) }}">← Kembali ke Bank</a></header>
     {{-- HEADER UJIAN --}}
     <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
@@ -92,7 +89,7 @@
                 <i class="bi bi-plus-circle text-sm"></i>
                 <span>Tambah Soal Manual</span>
             </button>
-            <a href="{{ route('cbt.results', $quiz->id) }}" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-blue-500 transition">
+            <a @if($quiz->is_question_bank) hidden @endif href="{{ route('cbt.results', $quiz->id) }}" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-blue-500 transition">
                 <i class="bi bi-bar-chart-fill text-sm"></i>
                 <span>Rekap Nilai Siswa</span>
             </a>
@@ -122,7 +119,7 @@
     @endif
 
     {{-- MINI BANNER TOKEN KHUSUS UJIAN INI --}}
-    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-teal-50 to-blue-50 p-4">
+    <div @if($quiz->is_question_bank) hidden @endif class="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-teal-50 to-blue-50 p-4">
         <div class="flex items-center gap-3">
             <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white font-bold text-lg shadow-sm">
                 <i class="bi bi-key-fill"></i>
@@ -191,7 +188,7 @@
         @else
         <div class="divide-y divide-slate-100 p-6 space-y-6">
             @foreach($quiz->questions as $index => $q)
-            <div class="group rounded-2xl border border-slate-200/80 bg-slate-50/40 p-5 hover:border-emerald-200 hover:bg-slate-50 transition">
+            <div class="bank-question group rounded-2xl border border-slate-200/80 bg-slate-50/40 p-5 hover:border-emerald-200 hover:bg-slate-50 transition">
                 <div class="flex items-start justify-between gap-4">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 text-xs font-bold text-white shadow-sm">

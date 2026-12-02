@@ -4,12 +4,14 @@ use App\Models\{Quiz, ClassSubject, Teacher};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 class ExamWorkflowController extends Controller {
- public function subjects() {
+ public function subjects(Request $request) {
   $query = ClassSubject::with(['subject','class','teacher.user']);
   if(auth()->user()->isGuru()) $query->where('teacher_id', auth()->user()->teacher?->id ?? 0);
   $subjects = $query->get();
+  $selected=$request->filled('mapel') ? $subjects->firstWhere('id',(int)$request->query('mapel')) : null;
+  abort_if($request->filled('mapel') && !$selected,403);
   $banks = Quiz::where('is_question_bank',true)->whereIn('class_subject_id',$subjects->pluck('id'))->withCount('questions')->get()->groupBy('class_subject_id');
-  return view('cbt.subjects',compact('subjects','banks'));
+  return view('cbt.subjects',compact('subjects','banks','selected'));
  }
  public function bank(Request $request, ClassSubject $classSubject) {
   abort_if(auth()->user()->isGuru() && $classSubject->teacher_id !== auth()->user()->teacher?->id,403);
@@ -22,7 +24,7 @@ class ExamWorkflowController extends Controller {
   $section=$request->route('section') ?? 'schedule';
   $titles=['schedule'=>'Jadwal Ujian','monitoring'=>'Monitoring Ujian','supervisors'=>'Kelola Pengawas','grades'=>'Rekap Nilai','remedial'=>'Remedial'];
   abort_unless(isset($titles[$section]),404);
-  $query=Quiz::where('is_question_bank',false)->with(['classSubject.subject','classSubject.class'])->withCount(['questions','attempts']);
+  $query=Quiz::where('is_question_bank',false)->with(['classSubject.subject','classSubject.class'])->withCount(['questions','attempts','attempts as completed_count'=>fn($q)=>$q->whereIn('status',['completed','timed_out']),'attempts as grading_count'=>fn($q)=>$q->where('needs_grading',true)]);
   if(auth()->user()->isGuru()) {
    abort_unless($section==='monitoring',403);
    $query->whereIn('id',DB::table('exam_supervisors')->where('teacher_id',auth()->user()->teacher?->id ?? 0)->select('quiz_id'));

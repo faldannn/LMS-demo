@@ -22,33 +22,44 @@
 <button class="exam-button">Simpan jadwal</button>
 </form></details>
 @endif
-@forelse($quizzes->groupBy(fn($q)=>$q->classSubject?->subject?->name ?? 'Mapel lainnya') as $subjectName=>$subjectQuizzes)
-<section style="margin:24px 0"><header class="exam-head" style="border-radius:20px 20px 0 0"><h2>{{ $subjectName }}</h2><p>{{ $subjectQuizzes->count() }} jadwal ujian</p></header><div class="exam-grid" style="padding:20px;background:#f5f4ff;border-radius:0 0 20px 20px">
-@foreach($subjectQuizzes as $quiz)
-<article class="exam-card exam-body">
-<p class="exam-head">{{ $quiz->classSubject?->subject?->name }} · {{ $quiz->classSubject?->class?->name }}</p>
-<h2 class="text-xl font-bold">{{ $quiz->title }}</h2>
-<p>{{ $quiz->start_time?->format('d M Y H:i') ?? 'Belum dijadwalkan' }} — {{ $quiz->end_time?->format('d M Y H:i') ?? 'Tanpa batas akhir' }} WIB</p>
-<p class="text-slate-600">{{ $quiz->duration }} menit · {{ $quiz->questions_count }} soal · KKM {{ $quiz->pass_score }} · {{ $quiz->is_published ? 'Terbit' : 'Draf' }}</p>
-@if($section==='monitoring')
-<p>{{ $quiz->attempts_count }} siswa pernah memulai</p><a class="inline-block bg-indigo-700 text-white px-4 py-3 rounded-lg" href="{{ route('cbt.monitor',$quiz->id) }}">Pantau peserta dan pelanggaran</a>
-@elseif($section==='grades')
-<a class="inline-block bg-indigo-700 text-white px-4 py-3 rounded-lg" href="{{ route('cbt.results',$quiz->id) }}">Lihat rekap dan koreksi nilai</a>
-@elseif($section==='supervisors')
-<form method="POST" action="{{ route('cbt.workflow.supervisors',$quiz->id) }}" class="space-y-3">@csrf
-<fieldset><legend class="font-semibold mb-2">Pengawas untuk {{ $quiz->title }}</legend>
-@foreach($teachers as $teacher)
-<label class="flex gap-2 items-center py-2"><input type="checkbox" name="teachers[]" value="{{ $teacher->id }}" @checked($assignments->get($quiz->id,collect())->contains('teacher_id',$teacher->id))>{{ $teacher->user?->name ?? $teacher->name }}</label>
-@endforeach</fieldset><button class="bg-indigo-700 text-white px-4 py-3 rounded-lg">Simpan pengawas</button></form>
-@elseif($section==='schedule' || $section==='remedial')
-<p>Tempat: {{ $quiz->exam_location ?? 'Belum diatur' }} · Toleransi {{ $quiz->late_tolerance }} menit</p>
-@if(!$quiz->is_published)<form method="POST" action="{{ route('cbt.publish',$quiz->id) }}">@csrf<button class="exam-button">Terbitkan draf</button></form>@endif
-<details><summary class="exam-button">Jadwalkan susulan / remedial</summary>@include('cbt.followup')</details>
-<p class="text-sm text-slate-600">{{ $quiz->attempts_count }} peserta · Soal diambil dari bank saat jadwal dibuat.</p>
+<div class="exam-toolbar">
+@foreach(['all'=>'Semua','live'=>'Live','published'=>'Terbit','finished'=>'Selesai','draft'=>'Draf'] as $key=>$label)
+<button type="button" class="exam-button" data-exam-filter="{{ $key }}">{{ $label }}</button>
+@endforeach
+<label for="exam-search" class="exam-label" style="align-self:center">Cari ujian</label><input id="exam-search" class="exam-search" style="margin:0;width:250px" type="search" placeholder="Cari mapel, judul, kelas…">
+</div>
+@if($section==='grades')<div class="exam-stats"><div class="exam-stat"><strong>{{ $quizzes->count() }}</strong>Total ujian</div><div class="exam-stat"><strong>{{ $quizzes->sum('grading_count') }}</strong>Perlu koreksi</div></div>@endif
+<div class="exam-grid">
+@forelse($quizzes as $quiz)
+@php $state=!$quiz->is_published ? 'draft' : (($quiz->end_time && now()->gt($quiz->end_time)) ? 'finished' : (($quiz->start_time && now()->gte($quiz->start_time)) ? 'live' : 'published')); @endphp
+<article class="exam-card" data-exam-card data-state="{{ $state }}" data-search="{{ strtolower($quiz->title.' '.$quiz->classSubject?->subject?->name.' '.$quiz->classSubject?->class?->name) }}">
+@if($section==='grades')
+<div class="exam-grade"><div class="exam-icon" style="background:#5035ff">{{ mb_substr($quiz->classSubject?->subject?->name ?? 'U',0,1) }}</div><h2>{{ $quiz->classSubject?->subject?->name }} · {{ $quiz->classSubject?->class?->name }}</h2><p class="exam-muted">{{ $quiz->title }}</p><span class="exam-chip">{{ $quiz->grading_count }} perlu koreksi</span><div class="exam-grade-footer"><span>{{ $quiz->completed_count }} siswa selesai</span><a href="{{ route('cbt.results',$quiz->id) }}" class="exam-button">NILAI →</a></div></div>
+@else
+<header class="exam-head"><div style="display:flex;justify-content:space-between;gap:10px"><span class="exam-chip">#ID-{{ $quiz->id }}</span><span class="exam-chip">{{ ['draft'=>'DRAF','finished'=>'SELESAI','live'=>'LIVE','published'=>'TERBIT'][$state] }}</span></div><h2>{{ $quiz->classSubject?->subject?->name }}</h2><p>{{ $quiz->title }}</p><div class="exam-time"><i class="bi bi-clock" aria-hidden="true"></i> {{ $quiz->start_time?->format('d M Y, H:i') ?? 'Belum dijadwalkan' }} – {{ $quiz->end_time?->format('H:i') ?? '—' }} WIB</div></header>
+<div class="exam-body"><div><p class="exam-label">TARGET KELAS</p>@foreach($quiz->all_target_classes as $target)<span class="exam-chip green">{{ $target->name }}</span> @endforeach</div>
+<div class="exam-meta"><div><span class="exam-label">DURASI</span><strong>{{ $quiz->duration }} menit</strong></div><div><span class="exam-label">LOKASI</span><strong>{{ $quiz->exam_location ?? 'Belum diatur' }}</strong></div></div>
+<div class="exam-bank-stat"><div><span class="exam-label">SOAL TAMPIL</span><strong>{{ $quiz->questions_count }}</strong></div><div><span class="exam-label">KKM</span><strong>{{ $quiz->pass_score }}</strong></div></div>
+@if($section==='supervisors')
+<form method="POST" action="{{ route('cbt.workflow.supervisors',$quiz->id) }}">@csrf<fieldset><legend class="exam-label">Pilih pengawas</legend>@foreach($teachers as $teacher)<label style="display:flex;gap:10px;padding:8px 0"><input type="checkbox" name="teachers[]" value="{{ $teacher->id }}" @checked($assignments->get($quiz->id,collect())->contains('teacher_id',$teacher->id))>{{ $teacher->user?->name ?? $teacher->name }}</label>@endforeach</fieldset><button class="exam-button primary">Simpan pengawas</button></form>
+@else
+<a class="exam-button primary" href="{{ route('cbt.monitor',$quiz->id) }}">MONITORING PESERTA →</a>
+@unless(auth()->user()->isGuru())
+<a class="exam-button" href="{{ route('cbt.subjects',['mapel'=>$quiz->class_subject_id]) }}">KELOLA SOAL (BANK)</a>
+<div class="exam-actions"><a class="exam-button green" href="{{ route('cbt.results',$quiz->id) }}">Hasil</a>
+<details><summary class="exam-button">Susulan</summary>@include('cbt.followup',['followupKind'=>'makeup'])</details>
+<details><summary class="exam-button amber">Remedial</summary>@include('cbt.followup',['followupKind'=>'remedial'])</details>
+@if(!$quiz->is_published)<form method="POST" action="{{ route('cbt.publish',$quiz->id) }}">@csrf<button class="exam-button">Terbitkan</button></form>@endif</div>
+@endunless
+@endif
+</div>
 @endif
 </article>
-@endforeach
-</div></section>
-@empty <p class="bg-white p-6 rounded-xl">Belum ada jadwal ujian{{ auth()->user()->isGuru() ? ' yang ditugaskan kepada Anda' : '' }}.</p> @endforelse
-</div>
+@empty <p>Belum ada jadwal ujian.</p> @endforelse
+</div></div>
 @endsection
+@push('scripts')
+<script>
+(()=>{let filter='all';const search=document.getElementById('exam-search');function apply(){const q=search.value.toLocaleLowerCase();document.querySelectorAll('[data-exam-card]').forEach(card=>card.hidden=!((filter==='all'||card.dataset.state===filter)&&card.dataset.search.includes(q)));}search.addEventListener('input',apply);document.querySelectorAll('[data-exam-filter]').forEach(button=>button.addEventListener('click',()=>{filter=button.dataset.examFilter;document.querySelectorAll('[data-exam-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));apply();}));})();
+</script>
+@endpush
