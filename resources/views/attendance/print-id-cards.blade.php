@@ -58,16 +58,16 @@
             cursor: pointer;
         }
         .cards-grid {
-            width: 190mm;
+            width: 185.6mm;
             margin: 0 auto;
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 8mm 6mm;
         }
         .id-card {
-            width: 90mm;
-            height: 57mm;
-            background: #ffffff;
+            width: 85.6mm;
+            height: 54mm;
+            background: #f5f3ff;
             border-radius: 10px;
             border: 1px solid #cbd5e1;
             box-shadow: 0 4px 15px rgba(0,0,0,0.06);
@@ -78,7 +78,7 @@
             page-break-inside: avoid;
         }
         .card-header {
-            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            background: linear-gradient(135deg, #312568, #5c43b7);
             color: white;
             padding: 6px 10px;
             display: flex;
@@ -206,7 +206,7 @@
                 <div class="card-header">
                     <div>
                         <div class="card-header-title">{{ $schoolName }}</div>
-                        <div class="card-header-sub">KARTU TANDA PELAJAR DIGITAL</div>
+                        <div class="card-header-sub">KARTU PELAJAR · NEXUS</div>
                     </div>
                     <div style="font-size: 6.5pt; font-weight: bold; background: rgba(255,255,255,0.2); padding: 2px 6px; border-radius: 4px;">
                         {{ $academicYear }}

@@ -13,7 +13,7 @@ class ExamMonitoringController extends Controller
     {
         $quiz = Quiz::with('classSubject')->findOrFail($id);
         $user = auth()->user();
-        abort_if($user->isGuru() && $quiz->classSubject?->teacher_id !== $user->teacher?->id, 403);
+        // Access checked by ExamAccess middleware, including assigned supervisors.
         $attempts = $quiz->attempts()->with('student')->get();
         $events = DB::table('exam_events')->whereIn('quiz_attempt_id', $attempts->pluck('id'))
             ->orderByDesc('id')->get()->groupBy('quiz_attempt_id');

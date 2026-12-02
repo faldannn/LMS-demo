@@ -332,4 +332,18 @@ class LmsModuleTest extends TestCase
             ->assertOk()
             ->assertSee('Khusus X IPA 2');
     }
+    public function test_exam_bank_and_role_navigation(): void
+    {
+        $this->actingAs($this->guruUser)->get(route('cbt.subjects'))->assertOk()->assertSee('Matematika');
+        $this->post(route('cbt.banks.store', $this->classSubject), ['title'=>'Paket latihan'])->assertRedirect();
+        $bank = \App\Models\Quiz::where('title','Paket latihan')->firstOrFail();
+        $this->assertTrue((bool) $bank->is_question_bank);
+        $this->get(route('cbt.show',$bank))->assertOk();
+        $this->get(route('cbt.create'))->assertForbidden();
+        $this->post(route('cbt.workflow.schedule'),[])->assertForbidden();
+        $this->actingAs($this->siswaUser)->get(route('cbt.student.index'))->assertOk()->assertDontSee('Paket latihan');
+        foreach(['materials','assignments','attendance'] as $section) {
+            $this->get(route('student.class-subjects.section',[$this->classSubject,$section]))->assertOk();
+        }
+    }
 }

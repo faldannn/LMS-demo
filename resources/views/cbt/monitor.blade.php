@@ -22,7 +22,6 @@
         </label>
         <button class="rounded bg-blue-600 text-white p-2">Simpan pengaturan</button>
     </form>
-    @endunless
     <form method="POST" action="{{ route('cbt.followup', $quiz->id) }}" class="space-y-3 border rounded p-4">
         @csrf
         <h2 class="font-bold">Jadwalkan susulan / remedial</h2>
@@ -36,6 +35,7 @@
         <label>Selesai (WIB) <input type="datetime-local" name="end_time" required class="border p-2"></label>
         <button class="bg-blue-600 text-white p-2 rounded">Buat ujian</button>
     </form>
+    @endunless
     <div class="overflow-x-auto">
     <table class="w-full text-sm bg-white">
         <thead><tr><th class="p-3 text-left">Siswa</th><th>Status</th><th>Perangkat</th><th>Aktivitas terakhir</th><th>Pelanggaran terdeteksi</th></tr></thead>

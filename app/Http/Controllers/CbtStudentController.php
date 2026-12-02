@@ -41,6 +41,8 @@ class CbtStudentController extends Controller
             });
         })
         ->where('is_published', true)
+        ->where('is_question_bank', false)
+        ->where(function ($q) use ($student) { $q->whereNull('parent_quiz_id')->orWhereIn('id', \Illuminate\Support\Facades\DB::table('exam_admissions')->where('student_id', $student->id)->select('quiz_id')); })
         ->with(['classSubject.subject', 'classSubject.teacher.user', 'targetClasses'])
         ->withCount('questions')
         ->latest()

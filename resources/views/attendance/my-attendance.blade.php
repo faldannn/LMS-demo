@@ -4,6 +4,7 @@
 @section('page-title', 'Absensi Saya')
 
 @section('content')
+@include('attendance.student-nav')
     {{-- Header info siswa --}}
     <div class="mb-6 overflow-hidden rounded-2xl bg-gradient-to-br from-brand-600 to-brand-500 shadow-md">
         <div class="flex flex-col md:flex-row md:items-center justify-between p-5 text-white gap-4">

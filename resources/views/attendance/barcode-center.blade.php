@@ -128,46 +128,17 @@
             @forelse($students as $student)
                 <div class="rounded-3xl bg-white p-5 border border-slate-200/90 barcode-card-hover space-y-4 shadow-sm relative overflow-hidden">
                     
-                    {{-- Student Header Info --}}
-                    <div class="flex items-center gap-3">
-                        <img src="{{ $student->photo_url }}" 
-                            class="h-12 w-12 rounded-2xl object-cover ring-2 ring-slate-100 shadow-sm shrink-0" alt="{{ $student->name }}">
-                        <div class="min-w-0 flex-1">
-                            <h6 class="text-sm font-black text-slate-900 truncate mb-0">{{ $student->name }}</h6>
-                            <div class="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
-                                <span class="font-mono font-bold text-slate-600">NIS: {{ $student->nis }}</span>
-                                <span>•</span>
-                                <span class="rounded bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-700">
-                                    {{ $student->class?->name ?? 'Tanpa Kelas' }}
-                                </span>
-                            </div>
-                        </div>
+                    <div style="border-radius:18px;overflow:hidden;border:1px solid #dce3f0;background:linear-gradient(145deg,#f8fafc,#eef2ff)">
+                    <header style="background:linear-gradient(120deg,#312568,#5c43b7);color:white;padding:18px 20px;border-bottom:4px solid #edbe63">
+                    <p style="font-size:10px;letter-spacing:2px;opacity:.8">SEKOLAH DIGITAL NEXUS</p><h6 style="font-size:17px;font-weight:800">KARTU PELAJAR</h6></header>
+                    <div style="display:flex;gap:16px;padding:20px;align-items:center">
+                    <img src="{{ $student->photo_url }}" alt="{{ $student->photo ? 'Foto ' : 'Avatar ilustrasi ' }}{{ $student->name }}" style="width:78px;height:100px;object-fit:cover;border-radius:12px;border:3px solid white;box-shadow:0 3px 10px #cbd5e1">
+                    <div><h6 style="font-weight:800;font-size:18px;color:#1e2340">{{ $student->name }}</h6><p style="font-size:12px;color:#475569;margin-top:6px">NIS · {{ $student->nis }}</p><p style="font-size:12px;color:#475569">Kelas · {{ $student->class?->name ?? 'Belum ditetapkan' }}</p><p style="font-size:10px;margin-top:8px;color:#6554c0">PELAJAR · NEXUS CREATIVE</p></div>
                     </div>
-
-                    {{-- Barcode Display Area --}}
-                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70 text-center space-y-3">
-                        
-                        {{-- 1D Barcode (Code128 Batang) --}}
-                        <div class="bg-white p-3 rounded-xl border border-slate-200 flex flex-col items-center justify-center">
-                            <svg class="barcode-svg" jsbarcode-format="CODE128" jsbarcode-value="LMS-{{ $student->nis }}" jsbarcode-textmargin="0" jsbarcode-fontoptions="bold" jsbarcode-height="45" jsbarcode-width="1.8" jsbarcode-fontsize="12"></svg>
-                            <span class="text-[10px] font-mono text-slate-400 mt-1">Barcode 1D (Alat Scanner / Pink / Laser Gun)</span>
-                        </div>
-
-                        {{-- 2D QR Code --}}
-                        <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-center gap-4">
-                            <div class="shrink-0 p-1 bg-white border border-slate-100 rounded-lg">
-                                {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::size(80)->generate('LMS-' . $student->nis) !!}
-                            </div>
-                            <div class="text-left">
-                                <span class="inline-block px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono text-[10px] font-bold border border-emerald-200 mb-1">
-                                    QR Code HP / Kamera
-                                </span>
-                                <div class="text-xs font-mono font-black text-slate-800">LMS-{{ $student->nis }}</div>
-                                <span class="text-[10px] text-slate-400 block mt-0.5">Scan via Kamera Siswa/Guru</span>
-                            </div>
-                        </div>
-
-                    </div>
+                    <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 20px;background:white;border-top:1px solid #e2e8f0">
+                    <div style="min-width:0;overflow:hidden"><svg class="barcode-svg" jsbarcode-format="CODE128" jsbarcode-value="LMS-{{ $student->nis }}" jsbarcode-height="30" jsbarcode-width="1" jsbarcode-fontsize="10"></svg></div>
+                    <div aria-label="QR presensi {{ $student->name }}">{!! \SimpleSoftwareIO\QrCode\Facades\QrCode::size(64)->generate('LMS-' . $student->nis) !!}</div>
+                    </div></div>
 
                     {{-- Footer Action Barcode --}}
                     <div class="pt-1 flex items-center justify-between text-xs">

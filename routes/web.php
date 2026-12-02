@@ -79,8 +79,13 @@ Route::middleware(['auth', 'check.active'])->group(function () {
     Route::get('/sso/to-cbt', [\App\Http\Controllers\SsoController::class, 'redirectToCbt'])->name('sso.cbt');
 
     // CBT Internal System - Admin & Guru Management
-    Route::middleware('can:access-staff')->prefix('cbt')->name('cbt.')->group(function () {
-        Route::get('/', [\App\Http\Controllers\CbtController::class, 'index'])->name('index');
+    Route::middleware(['can:access-staff', \App\Http\Middleware\ExamAccess::class])->prefix('cbt')->name('cbt.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ExamWorkflowController::class, 'subjects'])->name('index');
+        Route::get('/subjects', [\App\Http\Controllers\ExamWorkflowController::class, 'subjects'])->name('subjects');
+        Route::post('/subjects/{classSubject}/banks', [\App\Http\Controllers\ExamWorkflowController::class, 'bank'])->name('banks.store');
+        Route::get('/workflow/{section}', [\App\Http\Controllers\ExamWorkflowController::class, 'listing'])->name('workflow');
+        Route::post('/workflow/schedule', [\App\Http\Controllers\ExamWorkflowController::class, 'schedule'])->name('workflow.schedule');
+        Route::post('/supervisors/{id}', [\App\Http\Controllers\ExamWorkflowController::class, 'supervisors'])->name('workflow.supervisors');
         Route::post('/detail/{id}/followup', [\App\Http\Controllers\ExamMonitoringController::class, 'followup'])->name('followup');
         Route::post('/detail/{id}/monitor', [\App\Http\Controllers\ExamMonitoringController::class, 'settings'])->name('monitor.settings');
         Route::get('/detail/{id}/monitor', [\App\Http\Controllers\ExamMonitoringController::class, 'index'])->name('monitor');
@@ -389,6 +394,7 @@ Route::middleware(['auth', 'check.active'])->group(function () {
 
         Route::get('class-subjects/{classSubject}', [StudentAssignmentController::class, 'showClassSubject'])
             ->name('student.class-subjects.show');
+        Route::get('class-subjects/{classSubject}/{section}', [StudentAssignmentController::class, 'showClassSubject'])->whereIn('section', ['materials','assignments','attendance'])->name('student.class-subjects.section');
         Route::post('class-subjects/{classSubject}/check-in', [StudentAssignmentController::class, 'checkInSubject'])
             ->name('student.class-subjects.check-in');
     });
