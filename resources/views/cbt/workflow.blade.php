@@ -46,33 +46,101 @@
 <a class="exam-button primary" href="{{ route('cbt.monitor',$quiz->id) }}">MONITORING PESERTA →</a>
 @unless(auth()->user()->isGuru())
 <a class="exam-button" href="{{ route('cbt.subjects',['mapel'=>$quiz->class_subject_id]) }}">KELOLA SOAL (BANK)</a>
-<div class="exam-actions"><a class="exam-button green" href="{{ route('cbt.results',$quiz->id) }}">Hasil</a>
-<details><summary class="exam-button">Susulan</summary>@include('cbt.followup',['followupKind'=>'makeup'])</details>
+<div class="exam-actions" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px">
+<a class="exam-button green" style="justify-content:center;width:100%" href="{{ route('cbt.results',$quiz->id) }}">Hasil</a>
+<details><summary class="exam-button" style="justify-content:center;width:100%">Susulan</summary>@include('cbt.followup',['followupKind'=>'makeup'])</details>
 @if($section==='schedule')
-<details><summary class="exam-button">Edit</summary>
-<form method="POST" action="{{ route('cbt.workflow.schedule.update',$quiz->id) }}" class="exam-form" style="margin-top:12px">@csrf @method('PUT')
-<label>Nama ujian<input class="block w-full rounded-lg border p-2" name="title" value="{{ $quiz->title }}" required maxlength="200"></label>
-<label>Mulai (WIB)<input class="block w-full rounded-lg border p-2" name="start_time" type="datetime-local" value="{{ $quiz->start_time?->format('Y-m-d\TH:i') }}" required></label>
-<label>Selesai (WIB)<input class="block w-full rounded-lg border p-2" name="end_time" type="datetime-local" value="{{ $quiz->end_time?->format('Y-m-d\TH:i') }}" required></label>
-<label>Durasi (menit)<input class="block w-full rounded-lg border p-2" name="duration" type="number" value="{{ $quiz->duration }}" min="5" max="300" required></label>
-<label>KKM<input class="block w-full rounded-lg border p-2" name="pass_score" type="number" value="{{ $quiz->pass_score }}" min="0" max="100" required></label>
-<label>Toleransi terlambat (menit)<input class="block w-full rounded-lg border p-2" name="late_tolerance" type="number" value="{{ $quiz->late_tolerance ?? 15 }}" min="0" max="180" required></label>
-<label>Tempat pelaksanaan<input class="block w-full rounded-lg border p-2" name="exam_location" value="{{ $quiz->exam_location ?? 'Di sekolah' }}" maxlength="200"></label>
-<fieldset style="border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px"><legend class="exam-label" style="padding:0 4px">Target Kelas</legend><div style="display:flex;flex-wrap:wrap;gap:8px 14px;max-height:140px;overflow-y:auto">@foreach($classes as $cls)<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" name="class_ids[]" value="{{ $cls->id }}" @checked($quiz->all_target_classes->contains('id',$cls->id))>{{ $cls->name }}</label>@endforeach</div></fieldset>
-<label>Status<select class="block w-full rounded-lg border p-2" name="publication"><option value="draft" @selected(!$quiz->is_published)>Draf</option><option value="published" @selected($quiz->is_published)>Terbitkan</option></select></label>
-<button class="exam-button primary">Simpan perubahan</button>
-</form>
-</details>
-<form method="POST" action="{{ route('cbt.workflow.schedule.destroy',$quiz->id) }}" onsubmit="return confirm('Hapus jadwal ujian {{ addslashes($quiz->title) }}?')">@csrf @method('DELETE')<button class="exam-button" style="color:#dc2626">Hapus</button></form>
+<button type="button" class="exam-button" style="justify-content:center;width:100%" data-bs-toggle="modal" data-bs-target="#editScheduleModal-{{ $quiz->id }}"><i class="bi bi-pencil-square me-1"></i>Edit</button>
+<form method="POST" action="{{ route('cbt.workflow.schedule.destroy',$quiz->id) }}" onsubmit="return confirm('Hapus jadwal ujian {{ addslashes($quiz->title) }}?')" style="margin:0">@csrf @method('DELETE')<button class="exam-button" style="justify-content:center;width:100%;color:#dc2626;border-color:#fecaca;background:#fef2f2"><i class="bi bi-trash me-1"></i>Hapus</button></form>
 @endif
-@if(!$quiz->is_published)<form method="POST" action="{{ route('cbt.publish',$quiz->id) }}">@csrf<button class="exam-button">Terbitkan</button></form>@endif</div>
+@if(!$quiz->is_published)<form method="POST" action="{{ route('cbt.publish',$quiz->id) }}" style="grid-column:1/-1;margin:0">@csrf<button class="exam-button primary" style="justify-content:center;width:100%">Terbitkan Jadwal</button></form>@endif
+</div>
 @endunless
 @endif
 </div>
 @endif
 </article>
 @empty <p>Belum ada jadwal ujian.</p> @endforelse
-</div></div>
+</div>
+@if($section==='schedule' && !auth()->user()->isGuru())
+@foreach($quizzes as $quiz)
+<div class="modal fade" id="editScheduleModal-{{ $quiz->id }}" tabindex="-1" aria-hidden="true">
+ <div class="modal-dialog modal-lg modal-dialog-centered">
+  <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+   <form method="POST" action="{{ route('cbt.workflow.schedule.update',$quiz->id) }}">
+    @csrf @method('PUT')
+    <div class="modal-header bg-light border-bottom px-4 py-3">
+     <div>
+      <h5 class="modal-title fw-bold mb-0">Edit Jadwal Ujian</h5>
+      <small class="text-muted">{{ $quiz->classSubject?->subject?->name }} · #ID-{{ $quiz->id }}</small>
+     </div>
+     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="modal-body p-4">
+     <div class="row g-3">
+      <div class="col-12">
+       <label class="form-label fw-semibold small text-uppercase text-muted">Nama Ujian</label>
+       <input type="text" class="form-control" name="title" value="{{ $quiz->title }}" required maxlength="200">
+      </div>
+      <div class="col-md-6">
+       <label class="form-label fw-semibold small text-uppercase text-muted">Mulai (WIB)</label>
+       <input type="datetime-local" class="form-control" name="start_time" value="{{ $quiz->start_time?->format('Y-m-d\TH:i') }}" required>
+      </div>
+      <div class="col-md-6">
+       <label class="form-label fw-semibold small text-uppercase text-muted">Selesai (WIB)</label>
+       <input type="datetime-local" class="form-control" name="end_time" value="{{ $quiz->end_time?->format('Y-m-d\TH:i') }}" required>
+      </div>
+      <div class="col-md-4">
+       <label class="form-label fw-semibold small text-uppercase text-muted">Durasi (menit)</label>
+       <input type="number" class="form-control" name="duration" value="{{ $quiz->duration }}" min="5" max="300" required>
+      </div>
+      <div class="col-md-4">
+       <label class="form-label fw-semibold small text-uppercase text-muted">KKM</label>
+       <input type="number" class="form-control" name="pass_score" value="{{ $quiz->pass_score }}" min="0" max="100" required>
+      </div>
+      <div class="col-md-4">
+       <label class="form-label fw-semibold small text-uppercase text-muted">Toleransi Terlambat (menit)</label>
+       <input type="number" class="form-control" name="late_tolerance" value="{{ $quiz->late_tolerance ?? 15 }}" min="0" max="180" required>
+      </div>
+      <div class="col-md-6">
+       <label class="form-label fw-semibold small text-uppercase text-muted">Tempat Pelaksanaan</label>
+       <input type="text" class="form-control" name="exam_location" value="{{ $quiz->exam_location ?? 'Di sekolah' }}" maxlength="200">
+      </div>
+      <div class="col-md-6">
+       <label class="form-label fw-semibold small text-uppercase text-muted">Status</label>
+       <select class="form-select" name="publication">
+        <option value="draft" @selected(!$quiz->is_published)>Draf</option>
+        <option value="published" @selected($quiz->is_published)>Terbitkan</option>
+       </select>
+      </div>
+      <div class="col-12">
+       <label class="form-label fw-semibold small text-uppercase text-muted">Target Kelas</label>
+       <div class="border rounded-3 p-3 bg-light" style="max-height:160px;overflow-y:auto">
+        <div class="row g-2">
+         @foreach($classes as $cls)
+         <div class="col-6 col-md-4">
+          <label class="form-check-label d-flex align-items-center gap-2 small" style="cursor:pointer">
+           <input class="form-check-input mt-0" type="checkbox" name="class_ids[]" value="{{ $cls->id }}" @checked($quiz->all_target_classes->contains('id',$cls->id))>
+           <span>{{ $cls->name }}</span>
+          </label>
+         </div>
+         @endforeach
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div class="modal-footer bg-light border-top px-4 py-3">
+     <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Batal</button>
+     <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-1"></i> Simpan Perubahan</button>
+    </div>
+   </form>
+  </div>
+ </div>
+</div>
+@endforeach
+@endif
+</div>
 @endsection
 @push('scripts')
 <script>
