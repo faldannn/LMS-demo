@@ -32,17 +32,18 @@
 <div class="exam-grid">
 @forelse($quizzes as $quiz)
 @php $state=!$quiz->is_published ? 'draft' : (($quiz->end_time && now()->gt($quiz->end_time)) ? 'finished' : (($quiz->start_time && now()->gte($quiz->start_time)) ? 'live' : 'published')); @endphp
-<article class="exam-card" data-exam-card data-state="{{ $state }}" data-search="{{ strtolower($quiz->title.' '.$quiz->classSubject?->subject?->name.' '.$quiz->classSubject?->class?->name) }}">
+<article class="exam-card" data-exam-card data-state="{{ $state }}" data-search="{{ strtolower($quiz->title.' '.$quiz->classSubject?->subject?->name.' '.$quiz->classSubject?->class?->name) }}" style="display:flex;flex-direction:column;height:100%">
 @if($section==='grades')
 <div class="exam-grade"><div class="exam-icon" style="background:#5035ff">{{ mb_substr($quiz->classSubject?->subject?->name ?? 'U',0,1) }}</div><h2>{{ $quiz->classSubject?->subject?->name }} · {{ $quiz->classSubject?->class?->name }}</h2><p class="exam-muted">{{ $quiz->title }}</p><span class="exam-chip">{{ $quiz->grading_count }} perlu koreksi</span><div class="exam-grade-footer"><span>{{ $quiz->completed_count }} siswa selesai</span><a href="{{ route('cbt.results',$quiz->id) }}" class="exam-button">NILAI →</a></div></div>
 @else
 <header class="exam-head"><div style="display:flex;justify-content:space-between;gap:10px"><span class="exam-chip">#ID-{{ $quiz->id }}</span><span class="exam-chip">{{ ['draft'=>'DRAF','finished'=>'SELESAI','live'=>'LIVE','published'=>'TERBIT'][$state] }}</span></div><h2>{{ $quiz->classSubject?->subject?->name }}</h2><p>{{ $quiz->title }}</p><div class="exam-time"><i class="bi bi-clock" aria-hidden="true"></i> {{ $quiz->start_time?->format('d M Y, H:i') ?? 'Belum dijadwalkan' }} – {{ $quiz->end_time?->format('H:i') ?? '—' }} WIB</div></header>
-<div class="exam-body"><div><p class="exam-label">TARGET KELAS</p>@foreach($quiz->all_target_classes as $target)<span class="exam-chip green">{{ $target->name }}</span> @endforeach</div>
+<div class="exam-body" style="display:flex;flex-direction:column;flex:1"><div><p class="exam-label">TARGET KELAS</p>@foreach($quiz->all_target_classes as $target)<span class="exam-chip green">{{ $target->name }}</span> @endforeach</div>
 <div class="exam-meta"><div><span class="exam-label">DURASI</span><strong>{{ $quiz->duration }} menit</strong></div><div><span class="exam-label">LOKASI</span><strong>{{ $quiz->exam_location ?? 'Belum diatur' }}</strong></div></div>
 <div class="exam-bank-stat"><div><span class="exam-label">SOAL TAMPIL</span><strong>{{ $quiz->questions_count }}</strong></div><div><span class="exam-label">KKM</span><strong>{{ $quiz->pass_score }}</strong></div></div>
 @if($section==='supervisors')
-<form method="POST" action="{{ route('cbt.workflow.supervisors',$quiz->id) }}">@csrf<fieldset><legend class="exam-label">Pilih pengawas</legend>@foreach($teachers as $teacher)<label style="display:flex;gap:10px;padding:8px 0"><input type="checkbox" name="teachers[]" value="{{ $teacher->id }}" @checked($assignments->get($quiz->id,collect())->contains('teacher_id',$teacher->id))>{{ $teacher->user?->name ?? $teacher->name }}</label>@endforeach</fieldset><button class="exam-button primary">Simpan pengawas</button></form>
+<form method="POST" action="{{ route('cbt.workflow.supervisors',$quiz->id) }}" style="margin-top:auto">@csrf<fieldset><legend class="exam-label">Pilih pengawas</legend>@foreach($teachers as $teacher)<label style="display:flex;gap:10px;padding:8px 0"><input type="checkbox" name="teachers[]" value="{{ $teacher->id }}" @checked($assignments->get($quiz->id,collect())->contains('teacher_id',$teacher->id))>{{ $teacher->user?->name ?? $teacher->name }}</label>@endforeach</fieldset><button class="exam-button primary">Simpan pengawas</button></form>
 @else
+<div style="margin-top:auto">
 <a class="exam-button primary" href="{{ route('cbt.monitor',$quiz->id) }}">MONITORING PESERTA →</a>
 @unless(auth()->user()->isGuru())
 <a class="exam-button" href="{{ route('cbt.subjects',['mapel'=>$quiz->class_subject_id]) }}">KELOLA SOAL (BANK)</a>
@@ -56,6 +57,7 @@
 @if(!$quiz->is_published)<form method="POST" action="{{ route('cbt.publish',$quiz->id) }}" style="grid-column:1/-1;margin:0">@csrf<button class="exam-button primary" style="justify-content:center;width:100%">Terbitkan Jadwal</button></form>@endif
 </div>
 @endunless
+</div>
 @endif
 </div>
 @endif
