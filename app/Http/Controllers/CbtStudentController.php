@@ -41,6 +41,8 @@ class CbtStudentController extends Controller
             });
         })
         ->where('is_published', true)
+        ->where('is_question_bank', false)
+        ->where(function ($q) use ($student) { $q->whereNull('parent_quiz_id')->orWhereIn('id', \Illuminate\Support\Facades\DB::table('exam_admissions')->where('student_id', $student->id)->select('quiz_id')); })
         ->with(['classSubject.subject', 'classSubject.teacher.user', 'targetClasses'])
         ->withCount('questions')
         ->latest()
@@ -83,6 +85,7 @@ class CbtStudentController extends Controller
 
         try {
             $attempt = $this->cbtService->startAttempt($quiz, $student, $request->token);
+            \Illuminate\Support\Facades\DB::table('quiz_attempts')->where('id',$attempt->id)->update(['device'=>mb_substr($request->userAgent() ?? '',0,500),'ip_address'=>$request->ip(),'last_seen_at'=>now()]);
 
             return redirect()->route('cbt.student.exam', $attempt->id);
         } catch (\InvalidArgumentException $e) {

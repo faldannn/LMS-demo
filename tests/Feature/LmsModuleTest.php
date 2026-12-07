@@ -332,4 +332,65 @@ class LmsModuleTest extends TestCase
             ->assertOk()
             ->assertSee('Khusus X IPA 2');
     }
+    public function test_exam_bank_and_role_navigation(): void
+    {
+        $this->actingAs($this->guruUser)->get(route('cbt.subjects'))->assertOk()->assertSee('Matematika');
+        $this->post(route('cbt.banks.store', $this->classSubject), ['title'=>'Paket latihan'])->assertRedirect();
+        $bank = \App\Models\Quiz::where('title','Paket latihan')->firstOrFail();
+        $this->assertTrue((bool) $bank->is_question_bank);
+        $this->get(route('cbt.show',$bank))->assertOk();
+        $this->get(route('cbt.subjects',['mapel'=>$this->classSubject->id]))->assertOk()->assertSee('Paket latihan');
+        $this->get(route('cbt.create'))->assertForbidden();
+        $this->post(route('cbt.workflow.schedule'),[])->assertForbidden();
+        $this->actingAs($this->siswaUser)->get(route('cbt.student.index'))->assertOk()->assertDontSee('Paket latihan');
+        foreach(['materials','assignments','attendance'] as $section) {
+            $this->get(route('student.class-subjects.section',[$this->classSubject,$section]))->assertOk();
+        }
+    }
+ public function test_admin_draft_schedule_copies_bank_and_can_publish(): void {
+ $admin=User::factory()->create(['role'=>'admin','status'=>true]);
+ $bank=\App\Models\Quiz::create(['class_subject_id'=>$this->classSubject->id,'title'=>'Bank PAI','duration'=>60,'pass_score'=>75]);
+ $bank->is_question_bank=true; $bank->save();
+ \App\Models\Question::create(['quiz_id'=>$bank->id,'question_text'=>'Contoh soal','type'=>'essay','points'=>10,'order_number'=>1,'is_active'=>true]);
+ $this->actingAs($admin)->post(route('cbt.workflow.schedule'),['bank_id'=>$bank->id,'title'=>'Jadwal PAI','start_time'=>now()->addDay()->format('Y-m-d H:i:s'),'end_time'=>now()->addDay()->addHours(2)->format('Y-m-d H:i:s'),'duration'=>60,'pass_score'=>75,'late_tolerance'=>15,'exam_location'=>'Sekolah','publication'=>'draft'])->assertRedirect();
+ $quiz=\App\Models\Quiz::where('title','Jadwal PAI')->firstOrFail();
+ $this->assertFalse($quiz->is_published); $this->assertEquals(15,$quiz->late_tolerance); $this->assertEquals(1,$quiz->questions()->count());
+ $this->post(route('cbt.publish',$quiz))->assertRedirect(); $this->assertTrue($quiz->fresh()->is_published);
+ foreach(['schedule','monitoring','remedial','supervisors'] as $section) $this->get(route('cbt.workflow',$section))->assertOk();
+ $this->get(route('cbt.monitor',$quiz))->assertOk()->assertSee('Belum mengerjakan')->assertSee($this->student->name);
+ }
+ public function test_remedial_page_only_lists_final_scores_below_kkm(): void {
+ $admin=User::factory()->create(['role'=>'admin','status'=>true]);
+ $quiz=\App\Models\Quiz::create(['class_subject_id'=>$this->classSubject->id,'title'=>'Ujian perbaikan tes','duration'=>60,'pass_score'=>75]);
+ $attempt=\App\Models\QuizAttempt::create(['quiz_id'=>$quiz->id,'student_id'=>$this->student->id,'start_time'=>now(),'status'=>'completed','score'=>60,'needs_grading'=>false]);
+ $this->actingAs($admin)->get(route('cbt.workflow','remedial'))->assertOk()->assertSee($this->student->name)->assertSee('Jadwalkan remedial');
+ $this->get(route('cbt.workflow','schedule'))->assertOk()->assertDontSee('Jadwalkan remedial')->assertDontSee('summary class="exam-button amber">Remedial',false);
+ $attempt->update(['needs_grading'=>true]);
+ $this->get(route('cbt.workflow','remedial'))->assertOk()->assertDontSee($this->student->name)->assertSee('Belum ada nilai final');
+ $attempt->update(['needs_grading'=>false,'score'=>80]);
+ $this->get(route('cbt.workflow','remedial'))->assertOk()->assertDontSee($this->student->name);
+ }
+ public function test_monitoring_requires_assignment_and_external_account_is_restricted(): void {
+ $admin=User::factory()->create(['role'=>'admin','status'=>true]);
+ $quiz=\App\Models\Quiz::create(['class_subject_id'=>$this->classSubject->id,'title'=>'Ujian akses','duration'=>60,'pass_score'=>75]);
+ $this->actingAs($this->guruUser)->get(route('cbt.monitor',$quiz))->assertForbidden();
+ $this->actingAs($admin)->post(route('cbt.supervisor.assign',$this->teacher),['quizzes'=>[$quiz->id]])->assertRedirect();
+ $this->actingAs($this->guruUser)->get(route('cbt.monitor',$quiz))->assertOk();
+ $this->get(route('cbt.workflow','monitoring'))->assertSee('Ujian akses');
+ $this->actingAs($admin)->post(route('cbt.external.store'),['name'=>'Pengawas luar tes','username'=>'LUAR-TEST'])->assertRedirect();
+ $external=User::where('username','LUAR-TEST')->firstOrFail();
+ $this->assertTrue((bool)$external->external_supervisor);
+ $this->post(route('cbt.supervisor.assign',$external->teacher),['quizzes'=>[$quiz->id]])->assertRedirect();
+ $this->actingAs($external)->get(route('cbt.monitor',$quiz))->assertOk();
+ $this->get(route('cbt.subjects'))->assertForbidden();
+ $this->get(route('attendance.barcode-center'))->assertForbidden();
+ $this->actingAs($admin)->post(route('cbt.supervisor.assign',$this->teacher),[])->assertRedirect();
+ $this->actingAs($this->guruUser)->get(route('cbt.monitor',$quiz))->assertForbidden();
+ }
+ public function test_barcode_center_defaults_to_all_classes_and_scanner_resolves_student(): void {
+ $admin=User::factory()->create(['role'=>'admin','status'=>true]);
+ $this->actingAs($admin)->get(route('attendance.barcode-center'))->assertOk()->assertSee($this->student->name)->assertViewHas('selectedClassId',null);
+ $this->actingAs($this->guruUser)->postJson(route('attendance.scan-student-qr'),['qr_code'=>'LMS-'.$this->student->nis])->assertOk()->assertJsonPath('student.id',$this->student->id);
+ $this->postJson(route('attendance.scan-student-qr'),['qr_code'=>'NOT-A-STUDENT'])->assertNotFound();
+ }
 }

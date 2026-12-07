@@ -79,8 +79,19 @@ Route::middleware(['auth', 'check.active'])->group(function () {
     Route::get('/sso/to-cbt', [\App\Http\Controllers\SsoController::class, 'redirectToCbt'])->name('sso.cbt');
 
     // CBT Internal System - Admin & Guru Management
-    Route::middleware('can:access-staff')->prefix('cbt')->name('cbt.')->group(function () {
-        Route::get('/', [\App\Http\Controllers\CbtController::class, 'index'])->name('index');
+    Route::middleware(['can:access-staff', \App\Http\Middleware\ExamAccess::class])->prefix('cbt')->name('cbt.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ExamWorkflowController::class, 'subjects'])->name('index');
+        Route::get('/subjects', [\App\Http\Controllers\ExamWorkflowController::class, 'subjects'])->name('subjects');
+        Route::post('/subjects/{classSubject}/banks', [\App\Http\Controllers\ExamWorkflowController::class, 'bank'])->name('banks.store');
+        Route::get('/workflow/{section}', [\App\Http\Controllers\ExamWorkflowController::class, 'listing'])->name('workflow');
+        Route::post('/external-account', [\App\Http\Controllers\ExamWorkflowController::class, 'externalAccount'])->name('external.store');
+        Route::post('/assign-supervisor/{teacherId}', [\App\Http\Controllers\ExamWorkflowController::class, 'assignSupervisor'])->name('supervisor.assign');
+        Route::post('/publish/{id}', [\App\Http\Controllers\ExamWorkflowController::class, 'publish'])->name('publish');
+        Route::post('/workflow/schedule', [\App\Http\Controllers\ExamWorkflowController::class, 'schedule'])->name('workflow.schedule');
+        Route::post('/supervisors/{id}', [\App\Http\Controllers\ExamWorkflowController::class, 'supervisors'])->name('workflow.supervisors');
+        Route::post('/detail/{id}/followup', [\App\Http\Controllers\ExamMonitoringController::class, 'followup'])->name('followup');
+        Route::post('/detail/{id}/monitor', [\App\Http\Controllers\ExamMonitoringController::class, 'settings'])->name('monitor.settings');
+        Route::get('/detail/{id}/monitor', [\App\Http\Controllers\ExamMonitoringController::class, 'index'])->name('monitor');
         Route::get('/create', [\App\Http\Controllers\CbtController::class, 'create'])->name('create');
         Route::post('/', [\App\Http\Controllers\CbtController::class, 'store'])->name('store');
         Route::get('/detail/{id}', [\App\Http\Controllers\CbtController::class, 'show'])->name('show');
@@ -98,6 +109,7 @@ Route::middleware(['auth', 'check.active'])->group(function () {
 
     // CBT Internal System - Siswa Exam Portal & Room
     Route::middleware('can:access-siswa')->prefix('cbt/student')->name('cbt.student.')->group(function () {
+        Route::post('/attempts/{id}/event', [\App\Http\Controllers\ExamMonitoringController::class, 'event'])->name('event');
         Route::get('/', [\App\Http\Controllers\CbtStudentController::class, 'index'])->name('index');
         Route::post('/start/{quizId}', [\App\Http\Controllers\CbtStudentController::class, 'start'])->name('start');
         Route::get('/exam/{attemptId}', [\App\Http\Controllers\CbtStudentController::class, 'examRoom'])->name('exam');
@@ -385,6 +397,7 @@ Route::middleware(['auth', 'check.active'])->group(function () {
 
         Route::get('class-subjects/{classSubject}', [StudentAssignmentController::class, 'showClassSubject'])
             ->name('student.class-subjects.show');
+        Route::get('class-subjects/{classSubject}/{section}', [StudentAssignmentController::class, 'showClassSubject'])->whereIn('section', ['materials','assignments','attendance'])->name('student.class-subjects.section');
         Route::post('class-subjects/{classSubject}/check-in', [StudentAssignmentController::class, 'checkInSubject'])
             ->name('student.class-subjects.check-in');
     });

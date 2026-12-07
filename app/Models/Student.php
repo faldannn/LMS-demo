@@ -112,7 +112,7 @@ class Student extends Model
     {
         return $this->photo
             ? asset('storage/' . $this->photo)
-            : 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=8b5cf6&color=fff';
+            : asset('images/avatars/student-' . (abs(crc32($this->nis ?? $this->name)) % 3) . '.svg');
     }
 
     /**

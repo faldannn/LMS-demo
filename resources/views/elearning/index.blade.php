@@ -309,13 +309,13 @@
                                         {{-- Quick action tabs --}}
                                         @if(auth()->user()->isSiswa())
                                         <div class="grid grid-cols-4 gap-1.5 text-center text-[10px]">
-                                            <a href="{{ route('student.class-subjects.show', $cs->id) }}" class="rounded-lg bg-slate-50 py-1 font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition border border-slate-200" title="Presensi Mapel">
+                                            <a href="{{ route('student.class-subjects.section', [$cs->id,'attendance']) }}" class="rounded-lg bg-slate-50 py-1 font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition border border-slate-200" title="Presensi Mapel">
                                                 Absen
                                             </a>
-                                            <a href="{{ route('materials.mine', ['subject' => $cs->subject_id]) }}" class="rounded-lg bg-slate-50 py-1 font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition border border-slate-200" title="Materi">
+                                            <a href="{{ route('student.class-subjects.section', [$cs->id,'materials']) }}" class="rounded-lg bg-slate-50 py-1 font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition border border-slate-200" title="Materi">
                                                 Materi
                                             </a>
-                                            <a href="{{ route('student.assignments.index', ['subject' => $cs->subject_id]) }}" class="rounded-lg bg-slate-50 py-1 font-bold text-slate-700 hover:bg-amber-50 hover:text-amber-700 transition border border-slate-200" title="Tugas">
+                                            <a href="{{ route('student.class-subjects.section', [$cs->id,'assignments']) }}" class="rounded-lg bg-slate-50 py-1 font-bold text-slate-700 hover:bg-amber-50 hover:text-amber-700 transition border border-slate-200" title="Tugas">
                                                 Tugas
                                             </a>
                                             <a href="{{ route('discussions.index', $cs->id) }}" class="rounded-lg bg-slate-50 py-1 font-bold text-slate-700 hover:bg-purple-50 hover:text-purple-700 transition border border-slate-200" title="Forum Diskusi">

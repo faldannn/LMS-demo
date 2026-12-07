@@ -105,6 +105,11 @@
                 </div>
 
                 {{-- Viewfinder Kamera --}}
+                <label for="scanAction" class="block text-white mb-3">Jenis absensi</label>
+                <select id="scanAction" class="rounded-lg p-2 mb-4 text-slate-900">
+                    <option value="check_in">Absen masuk</option>
+                    <option value="check_out">Absen pulang</option>
+                </select>
                 <div class="scanner-box">
                     <div class="scanner-laser" id="scannerLaser"></div>
                     <div class="scan-corner corner-tl"></div>
@@ -291,7 +296,7 @@
 
             await html5QrCode.start(
                 { facingMode: currentFacingMode },
-                { fps: 15, qrbox: { width: 280, height: 280 } },
+                { fps: 15 },
                 (decodedText) => {
                     if (!isProcessing) {
                         handleQrPayload(decodedText);
@@ -321,9 +326,13 @@
         }
     }
 
+    let lastScanKey = null;
+    let lastScanAt = 0;
     // Handle Payload QR Code
     async function handleQrPayload(code) {
-        if (isProcessing) return;
+        const scanKey=code+'|'+document.getElementById('scanAction').value;
+        if (isProcessing || (scanKey===lastScanKey && Date.now()-lastScanAt<2500)) return;
+        lastScanKey=scanKey; lastScanAt=Date.now();
         isProcessing = true;
 
         showScannerAlert('Memproses: ' + code + '...', 'info');
@@ -331,6 +340,7 @@
         try {
             const res = await fetch(SCAN_API_URL, {
                 method: 'POST',
+                signal: AbortSignal.timeout(15000),
                 headers: {
                     'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': CSRF_TOKEN,
@@ -338,6 +348,7 @@
                 },
                 body: JSON.stringify({
                     qr_code: code,
+                    action: document.getElementById('scanAction').value,
                     device_type: 'Scanner Kamera Guru/Admin',
                     browser: navigator.userAgent.includes('Mobile') ? 'Mobile Camera' : 'Desktop/Webcam'
                 })
@@ -350,7 +361,16 @@
                 showScannerAlert(data.message, 'success');
                 renderLatestScan(data.student, data.already_checked_in);
                 prependToFeed(data.student);
-                incrementTodayCount();
+                if (!data.already_checked_in) incrementTodayCount();
+                if ('speechSynthesis' in window) {
+                    const speech = new SpeechSynthesisUtterance(data.message);
+                    speech.lang = 'id-ID';
+                    const voices = window.speechSynthesis.getVoices();
+                    speech.voice = voices.find(voice => voice.lang.startsWith('id') && /Google/i.test(voice.name))
+                        || voices.find(voice => voice.lang.startsWith('id')) || null;
+                    window.speechSynthesis.cancel();
+                    window.speechSynthesis.speak(speech);
+                }
             } else {
                 playBeep(false);
                 showScannerAlert(data.message || 'Gagal memverifikasi siswa.', 'danger');
@@ -359,10 +379,7 @@
             playBeep(false);
             showScannerAlert('Kesalahan koneksi: ' + e.message, 'danger');
         } finally {
-            // Delay 1.8 detik sebelum mengizinkan scan berikutnya agar tidak multi-trigger
-            setTimeout(() => {
-                isProcessing = false;
-            }, 1800);
+            isProcessing = false;
         }
     }
 
@@ -373,7 +390,7 @@
 
         if (badge) {
             badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-            badge.textContent = alreadyChecked ? 'Sudah Hadir' : 'Berhasil Hadir';
+            badge.textContent = (alreadyChecked ? 'Sudah tercatat · ' : 'Berhasil · ') + (student.attendance_status || 'hadir');
         }
 
         if (container) {
@@ -389,7 +406,7 @@
                             NIS: ${student.nis} • ${student.class_name}
                         </div>
                         <div class="text-[11px] text-emerald-700 font-bold mt-1 font-mono">
-                            Jam Hadir: ${student.check_in_time}
+                            Waktu: ${student.check_in_time}
                         </div>
                     </div>
                 </div>

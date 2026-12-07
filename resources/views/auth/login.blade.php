@@ -63,23 +63,238 @@
             transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
         }
 
-        html, body {
-            height: 100%;
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-        }
-
         body {
+            margin: 0;
+            min-height: 100vh;
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: var(--bg-base);
             color: var(--text-body);
-            height: 100vh;
             display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: clip;
+        }
+
+        .login-layout {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 390px);
             align-items: center;
-            justify-content: center;
+            gap: clamp(32px, 6vw, 88px);
+            width: min(100%, 1140px);
+            margin: auto;
+            padding: 88px 28px 40px;
+        }
+
+        .login-intro {
+            padding: clamp(20px, 4vw, 44px);
+            border: 1px solid var(--border-glass);
+            border-radius: 36px;
+            background: radial-gradient(ellipse at 50% 70%, var(--decor-bubble-1), transparent 75%),
+                        var(--bg-card);
+        }
+
+        .login-intro-label {
+            margin: 0 0 12px;
+            color: var(--text-body);
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+        }
+
+        .login-intro-title {
+            margin: 0;
+            color: var(--text-title);
+            font-size: clamp(1.85rem, 3.6vw, 3.4rem);
+            line-height: 1.08;
+            letter-spacing: -0.05em;
+        }
+
+        .login-intro-description {
+            max-width: 42ch;
+            margin: 16px 0 24px;
+            line-height: 1.65;
+        }
+
+        .login-scene {
+            position: relative;
+            display: grid;
+            place-items: center;
+            aspect-ratio: 1.65;
+        }
+
+        .login-device {
+            position: absolute;
+            width: 76%;
+            color: #182a4d;
+        }
+
+        .device-screen {
             position: relative;
             overflow: hidden;
+            aspect-ratio: 1.55;
+            padding: 6%;
+            border: 7px solid #1a2743;
+            border-radius: 12px;
+            background: #f5f8ff;
+            box-shadow: 0 16px 28px rgba(15, 23, 42, 0.22);
+        }
+
+        .device-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6%;
+            color: #1e3a8a;
+            font-size: clamp(0.65rem, 1.5vw, 0.9rem);
+            font-weight: 800;
+        }
+
+        .device-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+        }
+
+        .device-card {
+            min-height: 45px;
+            padding: 8px;
+            border: 1px solid #d9e3f5;
+            border-radius: 8px;
+            background: #fff;
+            font-size: clamp(0.5rem, 1vw, 0.7rem);
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .device-card i {
+            display: block;
+            margin-bottom: 4px;
+            color: #3566d5;
+            font-size: 1rem;
+        }
+
+        .device-screen { padding: 4%; aspect-ratio: 1.4; }
+        .device-heading { margin-bottom: 8px; font-size: clamp(8px, 1.1vw, 12px); }
+        .preview-label { color: #52617c; font-size: 8px; font-weight: 500; }
+        .dashboard-nav { display: flex; gap: 10px; padding: 6px 0; border-block: 1px solid #d9e3f5; color: #47618b; font-size: clamp(7px, 0.9vw, 10px); }
+        .dashboard-section { display: flex; justify-content: space-between; align-items: center; margin: 9px 0 5px; font-size: clamp(7px, 0.9vw, 10px); }
+        .dashboard-tag { color: #2455b7; background: #e0ebff; border-radius: 4px; padding: 3px; }
+        .dashboard-row { display: flex; align-items: center; gap: 7px; padding: 7px; border-radius: 7px; background: #fff; border: 1px solid #d9e3f5; font-size: clamp(7px, 1vw, 11px); }
+        .dashboard-row > i { color: #3566d5; font-size: 18px; }
+        .dashboard-row small, .dashboard-course small { display: block; color: #536582; font-size: 0.8em; margin-top: 3px; }
+        .dashboard-row b { margin-left: auto; padding: 5px; border-radius: 4px; background: #2558c3; color: white; font-size: 0.75em; }
+        .dashboard-course { padding: 7px; border: 1px solid #d9e3f5; border-radius: 7px; background: #fff; font-size: clamp(7px, 0.9vw, 10px); }
+        .dashboard-course > i { display: block; color: #3566d5; font-size: 17px; margin-bottom: 4px; }
+        .course-progress { height: 3px; margin-top: 7px; border-radius: 3px; background: linear-gradient(to right, #4a7be7 65%, #e4eaf4 65%); }
+        .attendance-preview { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; margin-top: 12px; }
+        .qr-preview { position: relative; text-align: center; padding: 8px; background: white; border: 2px solid #537fe0; border-radius: 10px; }
+        .qr-preview > i { display: block; font-size: clamp(45px, 7vw, 83px); color: #162b50; line-height: 1.1; }
+        .qr-preview small { display: block; font-size: 7px; margin-top: 6px; }
+        .attendance-details { display: grid; gap: 8px; font-size: clamp(8px, 1vw, 11px); }
+        .attendance-details small { color: #536582; font-size: 0.8em; line-height: 1.5; }
+        .attendance-status { color: #157052; background: #def6eb; padding: 6px; border-radius: 5px; font-size: 0.8em; }
+        .attendance-days { display: flex; gap: 3px; }
+        .attendance-days span { padding: 4px; border-radius: 4px; background: #e0eee9; color: #157052; }
+        .qr-scan-line { position: absolute; inset: 20% 10% auto; height: 2px; background: #2ab891; }
+        @keyframes qr-preview-scan { to { transform: translateY(55px); } }
+        @media (prefers-reduced-motion: no-preference) { .qr-scan-line { animation: qr-preview-scan 1.2s ease-in-out 2 alternate; animation-delay: 1.4s; } }
+
+        .device-laptop-base {
+            position: relative;
+            width: 115%;
+            height: 18px;
+            margin-left: -7.5%;
+            border-radius: 2px 2px 45% 45%;
+            background: linear-gradient(#d2dced 0 35%, #667a9c 40%, #a1b0c8);
+            box-shadow: 0 8px 12px rgba(15, 23, 42, 0.18);
+        }
+
+        .device-laptop-base::after {
+            content: "";
+            position: absolute;
+            width: 25%;
+            height: 4px;
+            top: 0;
+            left: 37.5%;
+            border-radius: 0 0 5px 5px;
+            background: #899bb8;
+        }
+
+        .device-monitor-stand {
+            width: 15%;
+            height: 26px;
+            margin: 0 auto;
+            background: linear-gradient(90deg, #8b9db9, #d2dced, #8b9db9);
+        }
+
+        .device-monitor-stand::after {
+            content: "";
+            display: block;
+            width: 220%;
+            height: 7px;
+            transform: translate(-27%, 24px);
+            border-radius: 50% 50% 3px 3px;
+            background: #91a2bd;
+        }
+
+        .device-monitor {
+            opacity: 0;
+            transform: translateY(15px) scale(0.85);
+            pointer-events: none;
+        }
+
+        .login-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .login-features li {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 10px;
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            background: var(--bg-card);
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .login-features i { color: #2455b7; }
+        html.dark .login-features i { color: #bfdbfe; }
+
+        @keyframes show-laptop {
+            0%, 19%, 84%, 100% { opacity: 1; transform: translateY(0) scale(1); }
+            30%, 72% { opacity: 0; transform: translateY(18px) scale(0.85); }
+        }
+
+        @keyframes show-monitor {
+            0%, 19%, 84%, 100% { opacity: 0; transform: translateY(15px) scale(0.85); }
+            32%, 68% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .device-laptop { animation: show-laptop 4.8s ease-in-out; }
+            .device-monitor { animation: show-monitor 4.8s ease-in-out; }
+        }
+
+        @media (max-width: 760px) {
+            .login-layout {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 28px;
+                width: min(100%, 446px);
+                padding-inline: 20px;
+            }
+
+            .login-intro-description {
+                margin: 12px 0 16px;
+            }
         }
 
         /* Ambient floating neumorphic spheres & rings */
@@ -510,13 +725,6 @@
         }
 
         /* Bottom Footer */
-        .footer-tagline {
-            font-size: 9px;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-        }
 
         /* Quick Account Helper Modal / Bottom Sheet */
         .role-helper-modal {
@@ -568,16 +776,7 @@
             transform: translateY(-1px);
         }
 
-        @media (max-height: 600px) {
-            body {
-                overflow-y: auto;
-            }
-        }
-
         @media (max-width: 480px) {
-            body {
-                overflow-y: auto;
-            }
             .login-wrapper {
                 box-shadow: none;
                 border: none;
@@ -603,103 +802,140 @@
         <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
     </button>
 
-    <!-- Main Neumorphic Card -->
-    <div class="login-wrapper">
-        <!-- Center Logo Badge -->
-        <div class="logo-squircle">
-            <img src="{{ config('school.brand.logo', '/images/logo-sekolah.png') }}" alt="{{ config('school.name') }}">
-        </div>
-
-        <!-- Typography -->
-        <h1 class="login-title">Sekolah Digital Nexus Creative</h1>
-        <p class="login-subtitle">Sign in to continue</p>
-
-        @if($errors->any())
-            <div class="alert-error">
-                <i class="bi bi-exclamation-circle-fill" style="font-size: 16px;"></i>
-                <span>{{ $errors->first() }}</span>
+    <main class="login-layout">
+        <section class="login-intro" aria-labelledby="login-intro-title">
+            <p class="login-intro-label">Platform pembelajaran sekolah (LMS)</p>
+            <h1 class="login-intro-title" id="login-intro-title">Sekolah Digital Nexus Creative</h1>
+            <p class="login-intro-description">
+                Aplikasi sekolah untuk absensi, pembelajaran e-learning, dan ujian dalam satu platform.
+            </p>
+            <div class="login-scene" aria-hidden="true">
+                <div class="login-device device-laptop">
+                    <div class="device-screen">
+                        <div class="device-heading"><span>NEXUS · Dashboard Siswa</span><span class="preview-label">Preview</span></div>
+                        <div class="dashboard-nav"><span>Beranda</span><span>E-learning</span><span>Ujian</span></div>
+                        <div class="dashboard-section"><strong>Ujian tersedia</strong><span class="dashboard-tag">Terjadwal</span></div>
+                        <div class="dashboard-row"><i class="bi bi-clipboard-check"></i><span>Matematika<small>20 soal · 45 menit</small></span><b>Lihat ujian</b></div>
+                        <div class="dashboard-section"><strong>Portal E-Learning</strong><span>Materi kelas</span></div>
+                        <div class="device-content">
+                            <div class="dashboard-course"><i class="bi bi-play-circle"></i><strong>Video pembelajaran</strong><small>Matematika</small><div class="course-progress"></div></div>
+                            <div class="dashboard-course"><i class="bi bi-file-earmark-text"></i><strong>Modul & tugas</strong><small>Bahasa Indonesia</small><div class="course-progress"></div></div>
+                        </div>
+                    </div>
+                    <div class="device-laptop-base"></div>
+                </div>
+                <div class="login-device device-monitor">
+                    <div class="device-screen">
+                        <div class="device-heading"><span>NEXUS · Absensi QR</span><span class="preview-label">Preview</span></div>
+                        <div class="dashboard-nav"><span>Scan QR</span><span>Riwayat kehadiran</span></div>
+                        <div class="attendance-preview">
+                            <div class="qr-preview"><i class="bi bi-qr-code"></i><span class="qr-scan-line"></span><small>Arahkan QR ke kamera</small></div>
+                            <div class="attendance-details"><strong>Absensi kelas</strong><small>Scan kode QR untuk mencatat kehadiran</small><span class="attendance-status"><i class="bi bi-check-circle-fill"></i> Hadir tercatat</span><small>Riwayat kehadiran</small><div class="attendance-days"><span>S</span><span>S</span><span>R</span><span>K</span><span>J</span></div></div>
+                        </div>
+                    </div>
+                    <div class="device-monitor-stand"></div>
+                </div>
             </div>
-        @endif
+            <ul class="login-features" role="list">
+                <li><i class="bi bi-calendar-check" aria-hidden="true"></i> Absensi</li>
+                <li><i class="bi bi-book" aria-hidden="true"></i> E-learning</li>
+                <li><i class="bi bi-clipboard-check" aria-hidden="true"></i> Ujian</li>
+            </ul>
+        </section>
 
-        <form method="POST" action="{{ route('login.post') }}" id="loginForm">
-            @csrf
-
-            <!-- Username Input -->
-            <div class="input-pill">
-                <span class="input-icon">
-                    <i class="bi bi-person"></i>
-                </span>
-                <input type="text" id="username" name="username" placeholder="Username or Email" value="{{ old('username') }}" required autofocus autocomplete="username">
+        <!-- Main Neumorphic Card -->
+        <div class="login-wrapper">
+            <!-- Center Logo Badge -->
+            <div class="logo-squircle">
+                <img src="{{ config('school.brand.logo', '/images/logo-sekolah.png') }}" alt="{{ config('school.name') }}">
             </div>
 
-            <!-- Password Input -->
-            <div class="input-pill">
-                <span class="input-icon">
-                    <i class="bi bi-shield-lock"></i>
-                </span>
-                <input type="password" id="password" name="password" placeholder="Password" required autocomplete="current-password">
-                <button type="button" class="toggle-pwd-btn" onclick="togglePasswordVisibility('password', this)" title="Lihat password">
-                    <i class="bi bi-eye"></i>
+            <!-- Typography -->
+            <h2 class="login-title">Masuk ke LMS</h2>
+            <p class="login-subtitle">Gunakan akun sekolah atau coba akun demo.</p>
+
+            @if($errors->any())
+                <div class="alert-error">
+                    <i class="bi bi-exclamation-circle-fill" style="font-size: 16px;"></i>
+                    <span>{{ $errors->first() }}</span>
+                </div>
+            @endif
+
+            <form method="POST" action="{{ route('login.post') }}" id="loginForm">
+                @csrf
+
+                <!-- Username Input -->
+                <div class="input-pill">
+                    <span class="input-icon">
+                        <i class="bi bi-person"></i>
+                    </span>
+                    <input type="text" id="username" name="username" placeholder="Username or Email" value="{{ old('username') }}" required autocomplete="username">
+                </div>
+
+                <!-- Password Input -->
+                <div class="input-pill">
+                    <span class="input-icon">
+                        <i class="bi bi-shield-lock"></i>
+                    </span>
+                    <input type="password" id="password" name="password" placeholder="Password" required autocomplete="current-password">
+                    <button type="button" class="toggle-pwd-btn" onclick="togglePasswordVisibility('password', this)" title="Lihat password">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+
+                <!-- Options Row -->
+                <div class="options-row">
+                    <label class="checkbox-label" for="remember">
+                        <input type="checkbox" id="remember" name="remember">
+                        <span>Remember Me</span>
+                    </label>
+                    <a href="javascript:void(0)" class="forgot-link" onclick="openRoleModal()">Quick Demo?</a>
+                </div>
+
+                <!-- Main Glowing Blue Pill Button -->
+                <button type="submit" class="btn-login" id="submitBtn">
+                    <span class="btn-text">Login</span>
+                    <span class="btn-arrow-badge">
+                        <i class="bi bi-arrow-right"></i>
+                    </span>
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="divider-container">
+                <span class="divider-line"></span>
+                <span class="divider-text">OR DEMO ACCOUNT</span>
+                <span class="divider-line"></span>
+            </div>
+
+            <!-- Role Quick Fill Neumorphic Squircles -->
+            <div class="social-row">
+                <!-- Super Admin Button -->
+                <button type="button" class="social-btn" title="Login Cepat: Super Admin" onclick="quickFill('superadmin', 'superadmin123')">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+                        <circle cx="12" cy="12" r="10" fill="#3b82f6" opacity="0.15"/>
+                        <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="#2563eb"/>
+                    </svg>
+                </button>
+
+                <!-- Guru Button -->
+                <button type="button" class="social-btn" title="Login Cepat: Guru (Budi Santoso)" onclick="quickFill('198503052019031002', 'guru123')">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+                        <circle cx="12" cy="12" r="10" fill="#6366f1" opacity="0.15"/>
+                        <path d="M12 3L1 9L12 15L21 10.09V17H23V9M5 13.18V17.18L12 21L19 17.18V13.18L12 17L5 13.18Z" fill="#4f46e5"/>
+                    </svg>
+                </button>
+
+                <!-- Siswa Button -->
+                <button type="button" class="social-btn" title="Login Cepat: Siswa (Andi Kurniawan)" onclick="quickFill('2025001', '2025001')">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+                        <circle cx="12" cy="12" r="10" fill="#10b981" opacity="0.15"/>
+                        <path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z" fill="#059669"/>
+                    </svg>
                 </button>
             </div>
-
-            <!-- Options Row -->
-            <div class="options-row">
-                <label class="checkbox-label" for="remember">
-                    <input type="checkbox" id="remember" name="remember">
-                    <span>Remember Me</span>
-                </label>
-                <a href="javascript:void(0)" class="forgot-link" onclick="openRoleModal()">Quick Demo?</a>
-            </div>
-
-            <!-- Main Glowing Blue Pill Button -->
-            <button type="submit" class="btn-login" id="submitBtn">
-                <span class="btn-text">Login</span>
-                <span class="btn-arrow-badge">
-                    <i class="bi bi-arrow-right"></i>
-                </span>
-            </button>
-        </form>
-
-        <!-- Divider -->
-        <div class="divider-container">
-            <span class="divider-line"></span>
-            <span class="divider-text">OR DEMO ACCOUNT</span>
-            <span class="divider-line"></span>
         </div>
-
-        <!-- Role Quick Fill Neumorphic Squircles -->
-        <div class="social-row">
-            <!-- Super Admin Button -->
-            <button type="button" class="social-btn" title="Login Cepat: Super Admin" onclick="quickFill('superadmin', 'superadmin123')">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
-                    <circle cx="12" cy="12" r="10" fill="#3b82f6" opacity="0.15"/>
-                    <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="#2563eb"/>
-                </svg>
-            </button>
-
-            <!-- Guru Button -->
-            <button type="button" class="social-btn" title="Login Cepat: Guru (Budi Santoso)" onclick="quickFill('198503052019031002', 'guru123')">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
-                    <circle cx="12" cy="12" r="10" fill="#6366f1" opacity="0.15"/>
-                    <path d="M12 3L1 9L12 15L21 10.09V17H23V9M5 13.18V17.18L12 21L19 17.18V13.18L12 17L5 13.18Z" fill="#4f46e5"/>
-                </svg>
-            </button>
-
-            <!-- Siswa Button -->
-            <button type="button" class="social-btn" title="Login Cepat: Siswa (Andi Kurniawan)" onclick="quickFill('2025001', '2025001')">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
-                    <circle cx="12" cy="12" r="10" fill="#10b981" opacity="0.15"/>
-                    <path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z" fill="#059669"/>
-                </svg>
-            </button>
-        </div>
-
-        <!-- Footer Tagline -->
-        <div class="footer-tagline">
-            LEARN &bull; COLLABORATE &bull; GROW TOGETHER
-        </div>
-    </div>
+    </main>
 
     <!-- Quick Role Helper Modal -->
     <div class="role-helper-modal" id="roleModal" onclick="if(event.target === this) closeRoleModal()">

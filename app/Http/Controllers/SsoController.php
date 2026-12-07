@@ -37,7 +37,7 @@ class SsoController extends Controller
         }
 
         $secretKey = config('services.cbt.sync_secret_key');
-        abort_unless($secretKey, 503, 'Integrasi SSO CBT belum dikonfigurasi.');
+        abort_unless(is_string($secretKey) && strlen($secretKey) >= 32, 503, 'Integrasi SSO CBT belum dikonfigurasi.');
         $token = JWT::encode($payload, $secretKey, 'HS256');
 
         $cbtUrl = rtrim(config('services.cbt.url'), '/');

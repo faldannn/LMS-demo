@@ -76,6 +76,9 @@ class SelfAttendanceService
 
         // Resolve geofence
         $geo = $this->resolveGeofence($payload, $mode);
+        if (!$geo['within_radius']) {
+            return ['success' => false, 'message' => 'Lokasi berada di luar radius sekolah.', 'code' => 'outside_radius'];
+        }
 
         return DB::transaction(function () use ($student, $payload, $photo, $meta, $date, $mode, $qrNote, $geo) {
             $photoPath = null;

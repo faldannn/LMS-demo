@@ -101,7 +101,7 @@
                             </span>
                         </div>
 
-                        <h3 class="text-base font-bold text-slate-900">{{ $quiz->title }}</h3>
+                        <h3 class="text-base font-bold text-slate-900">{{ $quiz->title }}</h3><p class="text-sm text-slate-600">{{ $quiz->exam_location ?? 'Tempat mengikuti ketentuan sekolah' }} · Toleransi {{ $quiz->late_tolerance }} menit</p>
 
                         <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500 pt-1">
                             <div class="flex items-center gap-1.5">

@@ -142,36 +142,17 @@ class SelfAttendanceController extends Controller
 
         $request->validate([
             'qr_code' => 'required|string',
+            'action' => 'nullable|in:check_in,check_out',
             'class_id' => 'nullable|exists:classes,id',
             'session' => 'nullable|string',
         ]);
 
         $rawCode = trim($request->input('qr_code'));
-        $student = null;
-
-        // 1. Resolve student dari payload QR (format LMS-2025001 atau SIABSEN-2025001)
-        if (str_starts_with($rawCode, 'LMS-') || str_starts_with($rawCode, 'SIABSEN-')) {
-            $nis = str_replace(['LMS-', 'SIABSEN-'], '', $rawCode);
-            $student = Student::with('class')->where('nis', $nis)->first();
-        }
-
-        // Cek langsung berdasarkan NIS
-        if (!$student) {
-            $student = Student::with('class')->where('nis', $rawCode)->first();
-        }
-
-        // Cek berdasarkan RFID atau NISN (alat pink / barcode RFID)
-        if (!$student) {
-            $student = Student::with('class')
-                ->where('rfid', $rawCode)
-                ->orWhere('nisn', $rawCode)
-                ->first();
-        }
-
-        // Cek via helper QrAttendanceService
-        if (!$student) {
-            $student = app(QrAttendanceService::class)->resolveStudentFromQr($rawCode);
-        }
+        $nis=preg_replace('/^(LMS-|SIABSEN-)/','',$rawCode);
+        $student=Student::with('class')->where(function($q) use($rawCode,$nis) {
+            $q->where('nis',$nis)->orWhere('rfid',$rawCode)->orWhere('nisn',$rawCode);
+        })->first();
+        if(!$student && strlen($rawCode)>80) $student=app(QrAttendanceService::class)->resolveStudentFromQr($rawCode);
 
         if (!$student) {
             return response()->json([
@@ -188,6 +169,42 @@ class SelfAttendanceController extends Controller
                 'success' => false,
                 'message' => "Siswa {$student->name} berasal dari kelas {$student->class?->name}, bukan kelas {$filterClass?->name}.",
             ], 422);
+        }
+
+        if ($request->input('action') === 'check_out') {
+            $session = $student->class?->session ?? 'pagi';
+            $suffix = $session === 'siang' ? '_siang' : '';
+            $now = now();
+            $start = \Illuminate\Support\Carbon::createFromTimeString(config('attendance.student_checkout_start' . $suffix));
+            $end = \Illuminate\Support\Carbon::createFromTimeString(config('attendance.student_checkout_end' . $suffix));
+            if ($now->lt($start) || $now->gt($end)) {
+                return response()->json(['success' => false, 'message' => 'Absen pulang dibuka pukul ' . $start->format('H:i') . '–' . $end->format('H:i') . ' WIB.'], 422);
+            }
+            return \Illuminate\Support\Facades\DB::transaction(function () use ($student, $session, $now) {
+                $detail = AttendanceDetail::where('student_id', $student->id)
+                    ->whereHas('attendance', fn ($query) => $query->whereDate('date', today())->where('session', $session))
+                    ->lockForUpdate()->first();
+                if (!$detail || !$detail->check_in) {
+                    return response()->json(['success' => false, 'message' => 'Siswa belum absen masuk hari ini.'], 422);
+                }
+                $already = $detail->check_out !== null;
+                if (!$already) {
+                    $detail->check_out = $now->format('H:i:s');
+                    $detail->save();
+                }
+                return response()->json([
+                    'success' => true,
+                    'already_checked_in' => true,
+                    'message' => $student->name . ($already ? ' sudah absen pulang.' : ' berhasil absen pulang.'),
+                    'student' => [
+                        'id' => $student->id, 'name' => $student->name, 'nis' => $student->nis,
+                        'class_name' => $student->class?->name ?? 'Tanpa Kelas',
+                        'photo_url' => $student->photo_url,
+                        'attendance_status' => 'pulang',
+                        'check_in_time' => $detail->check_out->format('H:i:s') . ' WIB',
+                    ],
+                ]);
+            });
         }
 
         $date = today()->toDateString();
@@ -212,10 +229,13 @@ class SelfAttendanceController extends Controller
             'student_id' => $student->id,
         ]);
 
-        $wasAlreadyPresent = $detail->exists && $detail->status === 'hadir';
+        $wasAlreadyPresent = $detail->exists && $detail->check_in !== null;
 
-        $detail->status = 'hadir';
-        $detail->check_in = $detail->check_in ?: now()->format('H:i:s');
+        if (!$wasAlreadyPresent) {
+            $lateLimit = config($session === 'siang' ? 'attendance.late_limit_siang' : 'attendance.late_limit', $session === 'siang' ? '13:00' : '07:15');
+            $detail->status = now()->greaterThan(\Illuminate\Support\Carbon::createFromTimeString($lateLimit)) ? 'terlambat' : 'hadir';
+            $detail->check_in = now()->format('H:i:s');
+        }
         $detail->notes = 'Hadir via Scan QR oleh ' . ($currentUser->name ?? 'Guru');
         $detail->save();
 
@@ -242,15 +262,16 @@ class SelfAttendanceController extends Controller
             'success' => true,
             'already_checked_in' => $wasAlreadyPresent,
             'message' => $wasAlreadyPresent
-                ? "{$student->name} sudah tercatat Hadir sebelumnya."
-                : "Presensi berhasil! {$student->name} tercatat Hadir.",
+                ? "{$student->name} sudah tercatat {$detail->status} sebelumnya."
+                : "Presensi berhasil! {$student->name} tercatat {$detail->status}.",
             'student' => [
                 'id' => $student->id,
                 'name' => $student->name,
                 'nis' => $student->nis,
                 'class_name' => $student->class?->name ?? 'Tanpa Kelas',
                 'photo_url' => $student->photo_url,
-                'check_in_time' => now()->format('H:i:s') . ' WIB',
+                'check_in_time' => $detail->check_in->format('H:i:s') . ' WIB',
+                'attendance_status' => $detail->status,
             ],
             'log' => [
                 'id' => $log->id,

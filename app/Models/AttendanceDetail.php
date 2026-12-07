@@ -16,10 +16,11 @@ class AttendanceDetail extends Model
         'student_id',
         'status',
         'check_in',
+        'check_out',
         'notes',
     ];
 
-    protected $casts = ['check_in' => 'datetime:H:i'];
+    protected $casts = ['check_in' => 'datetime:H:i', 'check_out' => 'datetime:H:i'];
 
     // ── Relations ──────────────────────────────────────────
     public function attendance(): \Illuminate\Database\Eloquent\Relations\BelongsTo

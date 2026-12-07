@@ -46,6 +46,7 @@
 @endpush
 
 @section('content')
+@include('attendance.student-nav')
 <div class="mx-auto max-w-5xl space-y-6">
 
     {{-- Header & Live Clock --}}

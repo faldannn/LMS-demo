@@ -101,19 +101,9 @@ class CbtController extends Controller
     /**
      * Form Buat Ujian CBT Baru
      */
-    public function create(): View
+    public function create(): RedirectResponse
     {
-        $user = Auth::user();
-        $classSubjectsQuery = ClassSubject::with(['class', 'subject', 'teacher.user'])->orderBy('class_id');
-
-        if ($user->isGuru() && $user->teacher) {
-            $classSubjectsQuery->where('teacher_id', $user->teacher->id);
-        }
-
-        $classSubjects = $classSubjectsQuery->get();
-        $allClasses = Classes::with(['major'])->orderBy('grade')->orderBy('name')->get()->groupBy('grade');
-
-        return view('cbt.create', compact('classSubjects', 'allClasses'));
+        return redirect()->route('cbt.workflow', 'schedule');
     }
 
     /**
@@ -121,52 +111,7 @@ class CbtController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
-            'class_subject_id' => 'required|exists:class_subject,id',
-            'class_ids' => 'required|array|min:1',
-            'class_ids.*' => 'exists:classes,id',
-            'title' => 'required|string|max:200',
-            'description' => 'nullable|string',
-            'duration' => 'required|integer|min:5|max:300',
-            'start_time' => 'nullable|date',
-            'end_time' => 'nullable|date|after_or_equal:start_time',
-            'pass_score' => 'required|numeric|min:0|max:100',
-            'shuffle_questions' => 'nullable|boolean',
-            'shuffle_answers' => 'nullable|boolean',
-            'show_results' => 'nullable|boolean',
-            'is_published' => 'nullable|boolean',
-        ], [
-            'class_ids.required' => 'Pilih minimal satu target kelas untuk ujian CBT.',
-            'class_ids.min' => 'Pilih minimal satu target kelas untuk ujian CBT.',
-        ]);
-
-        $quiz = Quiz::create([
-            'class_subject_id' => $request->class_subject_id,
-            'title' => $request->title,
-            'description' => $request->description,
-            'duration' => $request->duration,
-            'start_time' => $request->start_time,
-            'end_time' => $request->end_time,
-            'pass_score' => $request->pass_score,
-            'shuffle_questions' => $request->boolean('shuffle_questions'),
-            'shuffle_answers' => $request->boolean('shuffle_answers'),
-            'show_results' => $request->boolean('show_results'),
-            'is_published' => $request->boolean('is_published'),
-            'selection_mode' => 'fixed',
-            'questions_per_page' => 1,
-            'auto_submit_on_timeout' => true,
-        ]);
-
-        $classIds = array_unique(array_map('intval', (array) $request->input('class_ids', [])));
-        $primaryCs = ClassSubject::find($request->class_subject_id);
-        if ($primaryCs && $primaryCs->class_id && !in_array((int) $primaryCs->class_id, $classIds)) {
-            $classIds[] = (int) $primaryCs->class_id;
-        }
-
-        $quiz->targetClasses()->sync($classIds);
-
-        return redirect()->route('cbt.show', $quiz->id)
-            ->with('success', 'Ujian CBT "' . $quiz->title . '" berhasil dibuat untuk ' . count($classIds) . ' kelas! Silakan tambahkan soal atau import file template.');
+        return redirect()->route('cbt.workflow', 'schedule')->with('error', 'Gunakan bank soal untuk membuat jadwal ujian.');
     }
 
     /**

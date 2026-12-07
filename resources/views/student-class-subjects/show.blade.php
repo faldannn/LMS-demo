@@ -29,6 +29,13 @@
 @endphp
 
 @section('content')
+@php $section = auth()->user()->isSiswa() ? (request()->route('section') ?? 'materials') : 'all'; @endphp
+@if(auth()->user()->isSiswa())
+<nav aria-label="Halaman mapel" class="flex flex-wrap gap-3 p-4">
+@foreach(['materials'=>'Materi','assignments'=>'Tugas','attendance'=>'Absen'] as $key=>$label)
+<a href="{{ route('student.class-subjects.section',[$classSubject->id,$key]) }}" class="rounded-xl border px-4 py-3 font-semibold {{ $section===$key ? 'bg-indigo-700 text-white' : 'bg-white text-indigo-800' }}" @if($section===$key) aria-current="page" @endif>{{ $label }}</a>
+@endforeach</nav>
+@endif
 <div class="space-y-6">
     {{-- Header --}}
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -78,6 +85,7 @@
         </div>
     </div>
 
+    @if(in_array($section,['attendance','all']))
     {{-- ── 1. UNTUK SISWA: HANYA STATUS KEHADIRAN PRIBADI & TOMBOL KLIK HADIR (TANPA LAPORAN SEKELAS) ── --}}
     @if(auth()->user()->isSiswa())
         <div class="rounded-2xl bg-white p-5 shadow-sm border border-slate-200 space-y-4">
@@ -406,8 +414,10 @@
         @endpush
     @endif
 
+    @endif
     {{-- Main Content Grid --}}
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <div class="grid grid-cols-1 gap-6">
+        @if(in_array($section,['materials','all']))
         {{-- Materials Section --}}
         <div class="card shadow-sm border border-slate-200 rounded-2xl bg-white">
             <div class="card-header bg-slate-50/80 px-6 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -459,6 +469,8 @@
             </div>
         </div>
 
+        @endif
+        @if(in_array($section,['assignments','all']))
         {{-- Assignments Section --}}
         <div class="card shadow-sm border border-slate-200 rounded-2xl bg-white">
             <div class="card-header bg-slate-50/80 px-6 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -520,6 +532,7 @@
                 @endforelse
             </div>
         </div>
+        @endif
     </div>
 </div>
 @endsection
