@@ -48,9 +48,10 @@ class ExamWorkflowController extends Controller {
   $quizzes=$query->orderByDesc('start_time')->get();
   $banks=Quiz::where('is_question_bank',true)->has('questions')->with('classSubject.subject','classSubject.class')->get();
   $teachers=Teacher::with('user')->get();
+  $classes=\App\Models\Classes::orderBy('grade')->orderBy('name')->get();
   $assignments=$section==='supervisors' ? DB::table('exam_supervisors')->get()->groupBy('quiz_id') : collect();
   $title=$titles[$section];
-  return view('cbt.workflow',compact('quizzes','banks','section','title','teachers','assignments'));
+  return view('cbt.workflow',compact('quizzes','banks','section','title','teachers','classes','assignments'));
  }
  public function schedule(Request $request) {
   abort_if(auth()->user()->isGuru(),403);
@@ -82,11 +83,16 @@ class ExamWorkflowController extends Controller {
    'exam_location'=>'nullable|string|max:200',
    'publication'=>'required|in:draft,published',
    'teacher_id'=>'nullable|exists:teachers,id',
+   'class_ids'=>'nullable|array',
+   'class_ids.*'=>'integer|exists:classes,id',
   ]);
   DB::transaction(function() use($quiz,$data,$request) {
    $quiz->fill(collect($data)->only(['title','start_time','end_time','duration','pass_score','late_tolerance','exam_location'])->all());
    $quiz->is_published=$data['publication']==='published';
    $quiz->save();
+   if($request->has('class_ids')) {
+    $quiz->targetClasses()->sync($data['class_ids'] ?? []);
+   }
    if($request->has('teacher_id')) {
     DB::table('exam_supervisors')->where('quiz_id',$quiz->id)->delete();
     if(!empty($data['teacher_id'])) DB::table('exam_supervisors')->insert(['quiz_id'=>$quiz->id,'teacher_id'=>$data['teacher_id']]);

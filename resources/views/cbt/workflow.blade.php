@@ -58,6 +58,7 @@
 <label>KKM<input class="block w-full rounded-lg border p-2" name="pass_score" type="number" value="{{ $quiz->pass_score }}" min="0" max="100" required></label>
 <label>Toleransi terlambat (menit)<input class="block w-full rounded-lg border p-2" name="late_tolerance" type="number" value="{{ $quiz->late_tolerance ?? 15 }}" min="0" max="180" required></label>
 <label>Tempat pelaksanaan<input class="block w-full rounded-lg border p-2" name="exam_location" value="{{ $quiz->exam_location ?? 'Di sekolah' }}" maxlength="200"></label>
+<fieldset style="border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px"><legend class="exam-label" style="padding:0 4px">Target Kelas</legend><div style="display:flex;flex-wrap:wrap;gap:8px 14px;max-height:140px;overflow-y:auto">@foreach($classes as $cls)<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" name="class_ids[]" value="{{ $cls->id }}" @checked($quiz->all_target_classes->contains('id',$cls->id))>{{ $cls->name }}</label>@endforeach</div></fieldset>
 <label>Status<select class="block w-full rounded-lg border p-2" name="publication"><option value="draft" @selected(!$quiz->is_published)>Draf</option><option value="published" @selected($quiz->is_published)>Terbitkan</option></select></label>
 <button class="exam-button primary">Simpan perubahan</button>
 </form>
