@@ -69,6 +69,40 @@ class ExamWorkflowController extends Controller {
   });
   return back()->with('success','Jadwal disimpan untuk kelas mapel. Salinan soal ujian tersimpan.');
  }
+ public function updateSchedule(Request $request, int $id) {
+  abort_if(auth()->user()->isGuru(),403);
+  $quiz=Quiz::where('is_question_bank',false)->findOrFail($id);
+  $data=$request->validate([
+   'title'=>'required|string|max:200',
+   'start_time'=>'required|date',
+   'end_time'=>'required|date|after:start_time',
+   'duration'=>'required|integer|min:5|max:300',
+   'pass_score'=>'required|numeric|min:0|max:100',
+   'late_tolerance'=>'required|integer|min:0|max:180',
+   'exam_location'=>'nullable|string|max:200',
+   'publication'=>'required|in:draft,published',
+   'teacher_id'=>'nullable|exists:teachers,id',
+  ]);
+  DB::transaction(function() use($quiz,$data,$request) {
+   $quiz->fill(collect($data)->only(['title','start_time','end_time','duration','pass_score','late_tolerance','exam_location'])->all());
+   $quiz->is_published=$data['publication']==='published';
+   $quiz->save();
+   if($request->has('teacher_id')) {
+    DB::table('exam_supervisors')->where('quiz_id',$quiz->id)->delete();
+    if(!empty($data['teacher_id'])) DB::table('exam_supervisors')->insert(['quiz_id'=>$quiz->id,'teacher_id'=>$data['teacher_id']]);
+   }
+  });
+  return back()->with('success','Jadwal ujian berhasil diperbarui.');
+ }
+ public function destroySchedule(int $id) {
+  abort_if(auth()->user()->isGuru(),403);
+  $quiz=Quiz::where('is_question_bank',false)->findOrFail($id);
+  DB::transaction(function() use($quiz) {
+   DB::table('exam_supervisors')->where('quiz_id',$quiz->id)->delete();
+   $quiz->delete();
+  });
+  return back()->with('success','Jadwal ujian berhasil dihapus.');
+ }
  public function externalAccount(Request $request) {
   abort_unless(auth()->user()->isKepalaSekolah(),403);
   $data=$request->validate(['name'=>'required|string|max:150','username'=>'required|alpha_dash|max:80|unique:users,username','phone'=>'nullable|string|max:30']);

@@ -88,6 +88,8 @@ Route::middleware(['auth', 'check.active'])->group(function () {
         Route::post('/assign-supervisor/{teacherId}', [\App\Http\Controllers\ExamWorkflowController::class, 'assignSupervisor'])->name('supervisor.assign');
         Route::post('/publish/{id}', [\App\Http\Controllers\ExamWorkflowController::class, 'publish'])->name('publish');
         Route::post('/workflow/schedule', [\App\Http\Controllers\ExamWorkflowController::class, 'schedule'])->name('workflow.schedule');
+        Route::put('/workflow/schedule/{id}', [\App\Http\Controllers\ExamWorkflowController::class, 'updateSchedule'])->name('workflow.schedule.update');
+        Route::delete('/workflow/schedule/{id}', [\App\Http\Controllers\ExamWorkflowController::class, 'destroySchedule'])->name('workflow.schedule.destroy');
         Route::post('/supervisors/{id}', [\App\Http\Controllers\ExamWorkflowController::class, 'supervisors'])->name('workflow.supervisors');
         Route::post('/detail/{id}/followup', [\App\Http\Controllers\ExamMonitoringController::class, 'followup'])->name('followup');
         Route::post('/detail/{id}/monitor', [\App\Http\Controllers\ExamMonitoringController::class, 'settings'])->name('monitor.settings');

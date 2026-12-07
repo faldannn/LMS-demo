@@ -48,7 +48,22 @@
 <a class="exam-button" href="{{ route('cbt.subjects',['mapel'=>$quiz->class_subject_id]) }}">KELOLA SOAL (BANK)</a>
 <div class="exam-actions"><a class="exam-button green" href="{{ route('cbt.results',$quiz->id) }}">Hasil</a>
 <details><summary class="exam-button">Susulan</summary>@include('cbt.followup',['followupKind'=>'makeup'])</details>
-
+@if($section==='schedule')
+<details><summary class="exam-button">Edit</summary>
+<form method="POST" action="{{ route('cbt.workflow.schedule.update',$quiz->id) }}" class="exam-form" style="margin-top:12px">@csrf @method('PUT')
+<label>Nama ujian<input class="block w-full rounded-lg border p-2" name="title" value="{{ $quiz->title }}" required maxlength="200"></label>
+<label>Mulai (WIB)<input class="block w-full rounded-lg border p-2" name="start_time" type="datetime-local" value="{{ $quiz->start_time?->format('Y-m-d\TH:i') }}" required></label>
+<label>Selesai (WIB)<input class="block w-full rounded-lg border p-2" name="end_time" type="datetime-local" value="{{ $quiz->end_time?->format('Y-m-d\TH:i') }}" required></label>
+<label>Durasi (menit)<input class="block w-full rounded-lg border p-2" name="duration" type="number" value="{{ $quiz->duration }}" min="5" max="300" required></label>
+<label>KKM<input class="block w-full rounded-lg border p-2" name="pass_score" type="number" value="{{ $quiz->pass_score }}" min="0" max="100" required></label>
+<label>Toleransi terlambat (menit)<input class="block w-full rounded-lg border p-2" name="late_tolerance" type="number" value="{{ $quiz->late_tolerance ?? 15 }}" min="0" max="180" required></label>
+<label>Tempat pelaksanaan<input class="block w-full rounded-lg border p-2" name="exam_location" value="{{ $quiz->exam_location ?? 'Di sekolah' }}" maxlength="200"></label>
+<label>Status<select class="block w-full rounded-lg border p-2" name="publication"><option value="draft" @selected(!$quiz->is_published)>Draf</option><option value="published" @selected($quiz->is_published)>Terbitkan</option></select></label>
+<button class="exam-button primary">Simpan perubahan</button>
+</form>
+</details>
+<form method="POST" action="{{ route('cbt.workflow.schedule.destroy',$quiz->id) }}" onsubmit="return confirm('Hapus jadwal ujian {{ addslashes($quiz->title) }}?')">@csrf @method('DELETE')<button class="exam-button" style="color:#dc2626">Hapus</button></form>
+@endif
 @if(!$quiz->is_published)<form method="POST" action="{{ route('cbt.publish',$quiz->id) }}">@csrf<button class="exam-button">Terbitkan</button></form>@endif</div>
 @endunless
 @endif
